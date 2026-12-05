@@ -4,7 +4,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const set = (id, value) => { $(id).textContent = String(value); };
+  const set = (id, value) => { const el=$(id), text=String(value); if(el.textContent!==text)el.textContent=text; };
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const finite = (n, fallback = 0) => Number.isFinite(Number(n)) && n !== null && n !== '' ? Number(n) : fallback;
   const nonneg = (n, fallback = 0) => Math.max(0, finite(n, fallback));
@@ -36,8 +36,10 @@
     panel_eff: .21, usable_frac: .60, perf_ratio: .80, capex_per_kwp: 1500,
     elec_price: .20, grid_co2_kg_kwh: .40, home_kwh: 10000
   });
-  const PALETTE = [[50,34,105], [110,37,140], [181,44,131], [237,96,79], [255,180,82], [255,243,164]];
-  const SELECT_COLOR = [70, 231, 185, 255];
+  const PALETTE = [[13,8,135], [126,3,168], [204,71,120], [248,149,64], [240,249,33]];
+  const SELECT_COLOR = [245, 184, 74, 255];
+  const motionDuration=ms=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms;
+  const pixelRatio = () => Math.min(devicePixelRatio || 1, matchMedia('(max-width:820px), (pointer:coarse)').matches ? 1.25 : 1.75);
   const SAMPLE_CITIES = [{id:'nyc-mock',name:'New York · Midtown',country:'USA'}];
   const S = {
     map: null, overlay: null, lighting: null, sun: null, ambient: null, layers: [],
@@ -45,8 +47,8 @@
     selected: new Set(), selectedOutlines: [], inspected: null, hovered: null, range: [0, 1600],
     budget: 0, spent: 0, selectedTotals: null, planVersion: 0,
     day: 172, minute: 480, playing: false, paused: false, playFrame: 0,
-    story: null, storyTimeouts: [], mock: true, raster: null, rasterURL: null, rasterView: false, rasterCamera: null,
-    cityToken: 0, countups: new Map(), ready: false
+    beat:2, mock:true,
+    cityToken: 0, openToken:0, ready: false, cityActive:false, layerState:null
   };
 
   // ----------------------------- Data ----------------------------------
@@ -103,6 +105,29 @@
     try{return await promise;}catch(error){if(metaCache.get(id)===entry)metaCache.delete(id);throw error;}
   }
 
+  // Intent-based prefetch. A small, short-lived cache avoids downloading
+  // all 17 twins, while hover/focus and the subsequent click share one request.
+  const cityCache=new Map();
+  function getCityData(id) {
+    const prev=cityCache.get(id);
+    if(prev && Date.now()-prev.at<60000){
+      cityCache.delete(id);cityCache.set(id,prev);
+      return prev.promise;
+    }
+    const entry={at:Date.now(),promise:Promise.all([
+      getCityMeta(id),
+      getJSON('../data/'+encodeURIComponent(id)+'_buildings.geojson',{signal:timeoutSignal(30000)})
+    ]).then(([meta,geo])=>({meta,geo,mock:false}))};
+    cityCache.set(id,entry);
+    while(cityCache.size>3)cityCache.delete(cityCache.keys().next().value);
+    entry.promise.catch(()=>{if(cityCache.get(id)===entry)cityCache.delete(id);});
+    return entry.promise;
+  }
+  function preloadTwin(id) {
+    if(!id || id===S.city?.id || !/^[a-zA-Z0-9_-]+$/.test(id))return;
+    return getCityData(id).catch(()=>null);
+  }
+
   function colorFor(value, range = S.range) {
     const t = clamp((finite(value) - range[0]) / Math.max(1, range[1] - range[0]), 0, 1) * (PALETTE.length - 1);
     const i = Math.min(PALETTE.length - 2, Math.floor(t));
@@ -111,7 +136,7 @@
   }
 
   // Deterministic synthetic blocks, laid out along Manhattan's rotated street
-  // grid. This is explicitly marked "DEMO DATA" and never mixed with real data.
+  // grid. A clearly identified fallback preview, never mixed with real data.
   function mockCity() {
     let seed = 12716;
     const rand = () => {
@@ -210,28 +235,6 @@
       ghi_kwh_m2_year:peakGHI,irr_png:null,irr_bounds:bounds,assumptions:{...ASSUMPTIONS}
     };
     return {meta,geo:{type:'FeatureCollection',features},mock:true};
-  }
-
-  function rasterFromMock(buildings, bounds) {
-    // Transparent, per-roof preview raster (the real engine PNG may contain
-    // within-roof variations; this preview only uses one value per mock roof).
-    const canvas = document.createElement('canvas');
-    const width = 1024, height = clamp(Math.round(width*(bounds[3]-bounds[1])/(bounds[2]-bounds[0]) / Math.cos(S.meta.lat*RAD)),512,1600);
-    canvas.width=width; canvas.height=height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const point = p => [(p[0]-bounds[0])/(bounds[2]-bounds[0])*width,(bounds[3]-p[1])/(bounds[3]-bounds[1])*height];
-    for (const b of buildings) {
-      ctx.fillStyle='rgb(' + colorFor(b.p.yield_kwh_m2).slice(0,3).join(',') + ')';
-      for (const poly of b.polygons) {
-        ctx.beginPath();
-        for (const ring of poly) ring.forEach((p,i) => {
-          const [x,y]=point(p); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-        });
-        ctx.fill('evenodd');
-      }
-    }
-    return canvas.toDataURL('image/png');
   }
 
   function normaliseData(meta, geo) {
@@ -338,25 +341,21 @@
   async function loadCity(city, options = {}) {
     if (!city) return false;
     const token=++S.cityToken;
-    const isInitial=!!options.initial;
+    const isInitial=!!options.initial, previousReady=S.ready;
+    S.ready=false;
+    cancelSliderFrames();
     const progress=message=>{set('splash-status',message.toUpperCase());options.onProgress?.(message);};
     const splash=$('splash');
     splash.classList.remove('done');
     progress('Downloading '+city.name+' rooftop data…');
     $('city-select').disabled=true;
-    stopStory(false);
-    pauseSun(false);
+    pauseSun(false);hideTooltip();
     let loaded;
     try {
       if (city.id === SAMPLE_CITIES[0].id) {
         loaded = mockCity();
       } else {
-        const id=encodeURIComponent(city.id);
-        const [meta,geo] = await Promise.all([
-          getCityMeta(city.id),
-          getJSON('../data/'+id+'_buildings.geojson',{signal:timeoutSignal(30000)})
-        ]);
-        loaded={meta,geo,mock:false};
+        loaded=await getCityData(city.id);
       }
       // The renderer bundles download concurrently with the selected
       // city's metadata/geometry. Do not initialize WebGL before they settle.
@@ -366,41 +365,22 @@
       const normal=normaliseData(loaded.meta,loaded.geo);
       Object.assign(S,normal);
       S.city=city; S.mock=loaded.mock;
-      { const gl=document.getElementById('gauss-link'); if(gl) gl.href='gaussian/?city='+encodeURIComponent(city.id); }
       S.selected=new Set(); S.selectedOutlines=[]; S.inspected=null; S.hovered=null;
-      S.raster=null; S.rasterURL=null; S.rasterView=false; S.rasterCamera=null;
-      S.day=172; S.minute=480; S.paused=false;
+      S.day=172; S.minute=S.beat===3?720:480; S.paused=false;
       $('day-slider').value=S.day;
       $('time-slider').value=S.minute;
-      if (loaded.mock) S.raster=rasterFromMock(S.buildings,S.meta.irr_bounds);
-      else if (typeof S.meta.irr_png==='string' && S.meta.irr_png.trim()) {
-        // The contract names a relative PNG under data/. Resolve it there.
-        const name=S.meta.irr_png.trim().split('/').pop();
-        if(/^[a-zA-Z0-9_-]+\.png$/i.test(name))S.rasterURL='../data/'+encodeURIComponent(name);
-      }
       updateCityUI();
       updateSun(true);
       progress('Opening the interactive map…');
       if (!S.map) await initMap();
       else {
+        const frame=waitForCityFrame();
         resetCamera(false);
         drawLayers();
+        await frame;
       }
-      if (S.rasterURL) {
-        const image=new Image();
-        image.onload=()=>{
-          if (token!==S.cityToken) return;
-          S.raster=image;
-          updateHeatmapUI();
-          drawLayers();
-        };
-        image.onerror=()=>{
-          if (token!==S.cityToken) return;
-          S.raster=null;
-          updateHeatmapUI('Raster not yet available');
-        };
-        image.src=S.rasterURL;
-      }
+      if(token!==S.cityToken)return false;
+      if(!S.map || !S.overlay || !$('map-error').hidden)throw new Error('City renderer is unavailable');
       S.ready=true;
       $('city-select').disabled=false;
       splash.classList.add('done');
@@ -409,6 +389,7 @@
       if (token!==S.cityToken) return false;
       $('city-select').disabled=false;
       splash.classList.add('done');
+      S.ready=previousReady;
       if (S.meta) {
         $('city-select').value=S.city.id;
         showNotice('City data is not ready yet. Showing the current city.');
@@ -420,17 +401,84 @@
   }
 
   // ---------------------------- Rendering ------------------------------
+  let idleTimer=0, deckRenderCount=0;
+  const drawWaiters=new Set();
+  function waitForCityFrame(){
+    const parts=S.parts;
+    return new Promise(resolve=>{
+      const finish=()=>{clearTimeout(timer);drawWaiters.delete(check);resolve();};
+      const check=()=>{
+        // The new composite's geometry must be installed, not just queued.
+        const layers=S.overlay?._deck?.layerManager?.getLayers()||[];
+        if(layers.some(layer=>layer.id==='solar-building-extrusions'&&layer.props.data===parts))finish();
+      };
+      const timer=setTimeout(finish,5000);
+      drawWaiters.add(check);
+    });
+  }
+  const cityVisible=()=>S.cityActive&&!document.hidden;
+  let softwareCity=false;
+  function deckPixelRatio(){
+    // The sun simulation keeps all geometry and the same ray directions.
+    // On a CPU rasterizer, temporarily reduce the live render buffer;
+    // restore full detail for the final still and all analytical views.
+    return softwareCity&&S.playing?Math.min(pixelRatio(),.50):pixelRatio();
+  }
+  function updateRenderQuality(){
+    const renderer=S.overlay?._deck;
+    if(!renderer?.isInitialized)return;
+    const ratio=deckPixelRatio();
+    $('app').classList.toggle('software-playback',softwareCity&&S.playing);
+    if(renderer.props.useDevicePixels!==ratio){
+      S.overlay.setProps({useDevicePixels:ratio});
+      wakeDeck();
+    }
+  }
+  function sleepDeck(){
+    clearTimeout(idleTimer);
+    if(S.overlay?._deck?.isInitialized)S.overlay._deck.animationLoop?.stop();
+  }
+  function wakeDeck(){
+    if(!cityVisible())return;
+    const renderer=S.overlay?._deck;
+    if(!renderer?.isInitialized)return;
+    renderer.animationLoop?.start();
+    clearTimeout(idleTimer);
+    idleTimer=setTimeout(()=>{
+      if(cityVisible()&&(S.playing||S.map?.isMoving()))wakeDeck();
+      else sleepDeck();
+    },240);
+  }
+  function syncCityVisibility(){
+    const map=S.map;
+    if(!cityVisible()){
+      pauseSun(true);
+      if(map){map.stop();map._frameRequest?.abort();map._frameRequest=null;}
+      sleepDeck();
+    }else if(map){
+      wakeDeck();map.resize();map.triggerRepaint();
+    }
+  }
+  function setCityActive(value){
+    S.cityActive=value;
+    syncCityVisibility();
+  }
+  document.addEventListener('visibilitychange',syncCityVisibility);
+
   function cameraPadding() {
-    const w=window.innerWidth,h=window.innerHeight;
+    const w=innerWidth,h=innerHeight;
     const sidebar=document.querySelector('.sidebar');
-    const right=document.querySelector('.right-alley');
+    const header=document.querySelector('.header');
     const dock=document.querySelector('.solar-dock');
-    if (w<=820) return {left:8,right:8,top:110,bottom:Math.min(h*.36,260)};
+    if (w<=820) {
+      return S.beat===3
+        ? {left:8,right:8,top:Math.round(header.getBoundingClientRect().bottom+10),bottom:Math.min(Math.round(h-sidebar.getBoundingClientRect().top+12),Math.round(h*.55))}
+        : {left:8,right:8,top:Math.min(Math.round(sidebar.getBoundingClientRect().bottom+8),Math.round(h*.48)),bottom:Math.round(h-dock.getBoundingClientRect().top+8)};
+    }
     return {
-      left:Math.round(sidebar.getBoundingClientRect().right + 8),
-      right:getComputedStyle(right).display==='none' ? 12 : Math.round(w-right.getBoundingClientRect().left + 9),
-      top:Math.min(160,Math.round(document.querySelector('.header').getBoundingClientRect().bottom + 50)),
-      bottom:Math.min(h*.34,Math.round(h-dock.getBoundingClientRect().top+8))
+      left:Math.round(sidebar.getBoundingClientRect().right+22),right:48,
+      top:Math.round(header.getBoundingClientRect().bottom+30),
+      bottom:S.beat===2?Math.round(h-dock.getBoundingClientRect().top+12):45
     };
   }
   function homeZoom() {
@@ -449,7 +497,7 @@
     const rotatedSpan=Math.abs(Math.cos(bearing))*spanX+Math.abs(Math.sin(bearing))*spanY;
     // Leave some room for perspective and the towers rising above their
     // footprint. The metadata zoom remains the upper bound.
-    const fit=Math.log2(width*1.30/(512*Math.max(rotatedSpan,1e-8)));
+    const fit=Math.log2(width*(innerWidth<=820?1.30:1.16)/(512*Math.max(rotatedSpan,1e-8)));
     return clamp(Math.min(authored,fit),3,20);
   }
   function mapStyle() {
@@ -464,10 +512,10 @@
         }
       },
       layers:[
-        {id:'background',type:'background',paint:{'background-color':'#161e2a'}},
+        {id:'background',type:'background',paint:{'background-color':'#17191e'}},
         {id:'satellite',type:'raster',source:'satellite',paint:{
-          'raster-brightness-min':.06,'raster-brightness-max':.60,
-          'raster-saturation':-.68,'raster-contrast':.03,'raster-fade-duration':180
+          'raster-brightness-min':.04,'raster-brightness-max':.48,
+          'raster-saturation':-.88,'raster-contrast':.02,'raster-fade-duration':240
         }}
       ]
     };
@@ -484,33 +532,50 @@
         container:'map',style:mapStyle(),center:meta.center,zoom:homeZoom(),
         pitch:meta.pitch,bearing:meta.bearing,padding:cameraPadding(),
         maxPitch:75,minZoom:2,maxZoom:21,attributionControl:false,
-        dragRotate:true,pitchWithRotate:true,hash:false,antialias:true,
-        renderWorldCopies:false
+        dragRotate:true,pitchWithRotate:true,hash:false,antialias:false,
+        renderWorldCopies:false,pixelRatio:pixelRatio()
       });
+      // MapLibre already renders on demand. Suppress late tile and resize
+      // callbacks while the atlas (or another tab) owns the screen.
+      const repaint=S.map.triggerRepaint.bind(S.map);
+      S.map.triggerRepaint=()=>{if(cityVisible())repaint();};
       // Raster network failures should not break the building model.
       S.map.on('error',e=>{
         if (e?.error?.message && /WebGL|context lost/i.test(e.error.message)) {
           showMapError('The browser lost its graphics context. Reload to restore the map.');
         }
       });
-      S.map.on('rotate',updateCompass);
       S.map.on('movestart',hideTooltip);
       S.map.on('mouseout',hideTooltip);
-      S.map.on('load',()=>{updateCompass();});
       // Add the overlaid deck renderer immediately. It uses a separate depth
       // buffer, so the translucent shadow-receiving ground and roofs are not
       // affected by the satellite's raster draw order.
       createLighting();
+      let resolveFirst;
+      const firstRender=new Promise(resolve=>resolveFirst=resolve);
       S.overlay=new deck.MapboxOverlay({
         interleaved:false,
         effects:[S.lighting],
         layers:makeLayers(),
-        useDevicePixels:Math.min(1.5,Math.max(1,window.devicePixelRatio || 1)),
+        _animate:false,
+        useDevicePixels:pixelRatio(),
+        onLoad:()=>{
+          const gl=S.overlay?._deck?.device?.gl;
+          if(gl){
+            const info=gl.getExtension('WEBGL_debug_renderer_info');
+            softwareCity=/swiftshader|llvmpipe|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+          }
+          if(cityVisible())wakeDeck();else sleepDeck();
+        },
+        onAfterRender:()=>{deckRenderCount++;resolveFirst();for(const check of drawWaiters)check();},
         onError:error=>showMapError(error?.message||'The 3D renderer could not initialize.')
       });
       S.map.addControl(S.overlay);
-      updateCompass();
+      // Wake the pinned Deck animation loop for pending pointer picks,
+      // viewport changes and resizing; leave it asleep on static frames.
+      for(const event of ['mousemove','mouseout','mousedown','click','move','resize','render'])S.map.on(event,wakeDeck);
       S.map.triggerRepaint();
+      await Promise.race([firstRender,new Promise(resolve=>setTimeout(resolve,8000))]);
     } catch (error) {
       showMapError(error?.message || 'WebGL could not initialize.');
     }
@@ -533,14 +598,23 @@
     // walls to avoid excessive contrast and visible shadow-map aliasing.
     const shaderProps=S.lighting.getShaderModuleProps.bind(S.lighting);
     const preRender=S.lighting.preRender.bind(S.lighting);
-    let pickingPass=false;
+    let pickingPass=false,shadowSignature='',shadowMeta=null;
     // deck.gl 9.4 installs the shadow shader globally. Picking must bind its
     // dummy texture, too, otherwise the offscreen ID pass has an unbound
     // sampler and returns no roof. Don't apply lighting or shadows to IDs.
     S.lighting.useInPicking=true;
     S.lighting.preRender=opts=>{
       pickingPass=!!opts.isPicking || String(opts.pass||'').startsWith('picking');
-      if(!pickingPass)return preRender(opts);
+      if(pickingPass)return;
+      const v=opts.viewports?.[0];
+      const signature=v&&[...v.viewProjectionMatrix,v.width,v.height,deckPixelRatio(),...S.sun.direction].join('|');
+      if(signature&&S.lighting.shadowPasses?.length&&shadowMeta===S.meta&&signature===shadowSignature)return;
+      // A ground receiver at elevation zero does not cast a shadow onto
+      // itself or the roofs above it. Avoid rasterizing that full-area
+      // polygon in the shadow-map pass; it still receives shadows normally.
+      const result=preRender({...opts,layers:opts.layers.filter(layer=>layer.id!=='solar-shadow-ground')});
+      shadowMeta=S.meta;shadowSignature=signature||'';
+      return result;
     };
     S.lighting.getShaderModuleProps=(layer,props)=>{
       const result=shaderProps(layer,props);
@@ -556,92 +630,86 @@
     applySunLighting(pos,stamp);
   }
 
+  const EMPTY=[];
+  const fillColor=d=>S.beat===3
+    ? (S.selected.has(d.building.key)?SELECT_COLOR:[65,69,80,255])
+    : colorFor(d.building.p.yield_kwh_m2);
   function makeLayers() {
     if (!window.deck || !S.meta) return [];
     const [w,s,e,n]=S.meta.bbox;
     const dx=(e-w)*.40,dy=(n-s)*.40;
     const groundPolygon=[[w-dx,s-dy],[e+dx,s-dy],[e+dx,n+dy],[w-dx,n+dy],[w-dx,s-dy]];
-    // Cast/receive shadows in a dedicated transparent polygon over the
-    // satellite imagery; the shadow shader increases alpha in shaded pixels.
-    const layers=[
+    const focused=S.inspected||S.hovered;
+    S.layerState={meta:S.meta,beat:S.beat,planVersion:S.planVersion,focused,inspected:S.inspected};
+    S.layers=[
       new deck.SolidPolygonLayer({
         id:'solar-shadow-ground',data:[{polygon:groundPolygon}],getPolygon:d=>d.polygon,
-        getFillColor:[26,31,43,33],extruded:false,material:false,shadowEnabled:true,
-        pickable:false
+        getFillColor:[26,29,35,33],extruded:false,material:false,shadowEnabled:true,pickable:false
+      }),
+      new deck.PolygonLayer({
+        id:'solar-building-extrusions',data:S.parts,
+        getPolygon:d=>d.polygon,extruded:true,filled:true,stroked:false,wireframe:false,
+        getElevation:d=>d.building.p.h,getFillColor:fillColor,
+        material:{ambient:.66,diffuse:.57,shininess:24,specularColor:[19,21,26]},
+        shadowEnabled:true,pickable:true,autoHighlight:true,highlightColor:[245,184,74,96],
+        updateTriggers:{getFillColor:[S.planVersion,S.range,S.beat]},
+        onHover:onRoofHover,
+        onClick:info=>{
+          if(!info.object)return false;
+          inspectRoof(info.object.building,false);return true;
+        }
+      }),
+      new deck.PathLayer({
+        id:'community-roof-lines',data:S.beat===3?S.selectedOutlines:EMPTY,getPath:d=>d.path,
+        getColor:[245,184,74,220],getWidth:1,widthUnits:'pixels',
+        widthMinPixels:1,capRounded:true,jointRounded:true,shadowEnabled:false,pickable:false
+      }),
+      new deck.PathLayer({
+        id:'focused-roof-outline',data:focused?.outline||EMPTY,getPath:d=>d.path,
+        getColor:S.inspected?[245,184,74,255]:[245,245,245,220],
+        getWidth:2,widthUnits:'pixels',widthMinPixels:1.5,capRounded:true,
+        jointRounded:true,shadowEnabled:false,pickable:false
       })
     ];
-    if ($('heatmap-toggle').checked && S.raster) {
-      layers.push(new deck.BitmapLayer({
-        id:'roof-irradiance-raster', image:S.raster,bounds:S.meta.irr_bounds,
-        opacity:S.rasterView?.96:.82,pickable:false,shadowEnabled:false
-      }));
-    }
-    const inspected=S.inspected?.key;
-    layers.push(new deck.PolygonLayer({
-      id:'solar-building-extrusions', data:S.parts,
-      getPolygon:d=>d.polygon,extruded:!S.rasterView,filled:true,stroked:S.rasterView,wireframe:false,
-      getLineColor:d=>S.selected.has(d.building.key)?[116,255,218,235]:[24,20,41,95],
-      getLineWidth:d=>S.selected.has(d.building.key)?1.65:.75,
-      lineWidthUnits:'pixels',lineWidthMinPixels:.5,
-      getElevation:d=>S.rasterView?0:d.building.p.h,
-      getFillColor:d=>S.rasterView?(S.selected.has(d.building.key)?[70,231,185,78]:[0,0,0,0]):
-        S.selected.has(d.building.key) ? SELECT_COLOR : colorFor(d.building.p.yield_kwh_m2),
-      material:{ambient:.66,diffuse:.57,shininess:38,specularColor:[19,21,26]},
-      shadowEnabled:!S.rasterView,pickable:true,autoHighlight:true,
-      highlightColor:[255,234,178,90],
-      updateTriggers:{getFillColor:[S.planVersion,S.range,S.rasterView],getLineColor:[S.planVersion],getLineWidth:[S.planVersion],getElevation:[S.rasterView]},
-      onHover:info=>onRoofHover(info),
-      onClick:info=>{
-        if (!info.object) return false;
-        inspectRoof(info.object.building,false);
-        return true;
-      }
-    }));
-    if (S.selectedOutlines.length && !S.rasterView) {
-      layers.push(new deck.PathLayer({
-        id:'community-roof-lines',data:S.selectedOutlines,getPath:d=>d.path,
-        getColor:[170,255,225,235],getWidth:1.25,widthUnits:'pixels',
-        widthMinPixels:1,capRounded:true,jointRounded:true,shadowEnabled:false,pickable:false
-      }));
-    }
-    const focused=S.inspected || S.hovered;
-    if (focused) {
-      layers.push(new deck.PathLayer({
-        id:'focused-roof-outline',data:focused.outline,getPath:d=>S.rasterView?d.path.map(p=>[p[0],p[1],.5]):d.path,
-        updateTriggers:{getPath:[S.rasterView]},
-        getColor:inspected?[255,239,178,255]:[255,250,225,235],
-        getWidth:2.15,widthUnits:'pixels',widthMinPixels:1.5,capRounded:true,
-        jointRounded:true,shadowEnabled:false,pickable:false
-      }));
-    }
-    return layers;
+    return S.layers;
   }
 
   function drawLayers() {
-    if (!S.overlay) return;
-    S.layers=makeLayers();
+    if(!S.overlay)return;
+    const prev=S.layerState,focused=S.inspected||S.hovered;
+    if(!prev || prev.meta!==S.meta)makeLayers();
+    else {
+      const beatChanged=prev.beat!==S.beat;
+      const planChanged=prev.planVersion!==S.planVersion;
+      const focusChanged=prev.focused!==focused||prev.inspected!==S.inspected;
+      if(!beatChanged&&!planChanged&&!focusChanged)return;
+      const next=S.layers.slice();
+      if(beatChanged||(planChanged&&S.beat===3)){
+        next[1]=next[1].clone({updateTriggers:{getFillColor:[S.planVersion,S.range,S.beat]}});
+        next[2]=next[2].clone({data:S.beat===3?S.selectedOutlines:EMPTY});
+      }
+      if(focusChanged)next[3]=next[3].clone({data:focused?.outline||EMPTY,getColor:S.inspected?[245,184,74,255]:[245,245,245,220]});
+      S.layers=next;
+      Object.assign(prev,{beat:S.beat,planVersion:S.planVersion,focused,inspected:S.inspected});
+    }
     S.overlay.setProps({layers:S.layers});
-    S.map?.triggerRepaint();
+    wakeDeck();
   }
 
   function resetCamera(animate=true) {
     if (!S.map || !S.meta) return;
     const meta=S.meta;
     const opts={center:meta.center,zoom:homeZoom(),pitch:meta.pitch,bearing:meta.bearing,padding:cameraPadding()};
-    if (animate) S.map.flyTo({...opts,duration:1500,essential:true});
+    if (animate&&motionDuration(1500)) S.map.flyTo({...opts,duration:1500});
     else S.map.jumpTo(opts);
-  }
-
-  function updateCompass() {
-    if (S.map) $('compass-needle').style.transform='rotate('+(-S.map.getBearing())+'deg)';
   }
 
   function focusRoof(b, duration=1550) {
     if (!b || !S.map) return;
     const padding=cameraPadding();
-    const pitch=S.rasterView?0:53;
+    const pitch=53;
     let zoom=clamp(Math.max(S.meta.zoom+1.8,17.35),15.8,18.3),offsetY=0;
-    if(!S.rasterView && b.p.h>5) {
+    if(b.p.h>5) {
       // A skyscraper's rooftop can otherwise leave the viewport during a close
       // fly-to. Estimate its projected height, cap the zoom, and move the base
       // slightly below the visible center so the whole tower remains framed.
@@ -653,107 +721,57 @@
       const projectedPixels=512*2**zoom*projectedMeters/worldMeters;
       offsetY=clamp(projectedPixels*.34,0,90);
     }
-    S.map.flyTo({center:b.center,zoom,pitch,bearing:S.map.getBearing(),padding,offset:[0,offsetY],duration,essential:true});
+    S.map.flyTo({center:b.center,zoom,pitch,bearing:S.map.getBearing(),padding,offset:[0,offsetY],duration:motionDuration(duration)});
   }
 
   // ----------------------------- City UI -------------------------------
+  function gwh(mwh) {
+    return fmt(mwh/1000,mwh<1000?3:mwh<10000?2:1);
+  }
+
   function updateCityUI() {
     const {meta,buildings,range,city}=S, t=meta.totals;
     $('city-select').value=city.id;
-    const badge=$('data-status');
-    badge.className='status-badge '+(S.mock?'mock':'real');
-    badge.textContent=S.mock?'DEMO DATA':'2025 DATA';
-    badge.title=S.mock?'Synthetic building and energy data for visualization only.':
-      'Engine-provided 2025 weather and shadow-aware energy data.'+
-      (meta.engine?.gpu?' GPU: '+meta.engine.gpu+'.':'')+
-      (meta.engine?.ray_samples?' '+compact(meta.engine.ray_samples,2)+' ray samples.':'');
-    set('map-title',meta.name||city.name);
-    set('country-label',city.country || 'Urban solar district');
     set('roof-count',fmt(t.n_buildings)+' rooftops');
-    set('map-roofs',fmt(buildings.length)+' modeled roofs');
-    const engine=meta.engine;
-    const specs=!S.mock&&engine?[engine.res_m?fmt(engine.res_m,0)+' m DSM':null,engine.hours?fmt(engine.hours)+' h weather':null].filter(Boolean):[];
-    $('engine-sep').hidden=specs.length===0;
-    $('engine-label').hidden=specs.length===0;
-    set('engine-label',specs.join(' · '));
-    set('map-data-mode',S.mock?'SYNTHETIC DEMO':'SHADING-AWARE SOLAR');
-    set('sun-mode-label','LIVE 3D SHADOWS');
-    set('weather-note',S.mock?'Synthetic city preview':'2025 Open-Meteo weather');
-    const gwh=t.annual_mwh>=1000;
-    set('energy-unit',gwh?'GWh/yr':'MWh/yr');
-    countTo('energy-value',gwh?t.annual_mwh/1000:t.annual_mwh,n=>fmt(n,gwh?2:t.annual_mwh<100?1:0));
-    countTo('homes-value',t.homes_powered,n=>fmt(n));
-    countTo('co2-value',t.co2_t,n=>compact(n,1));
-    countTo('capacity-value',t.pv_kwp/1000,n=>fmt(n,1));
-    countTo('shade-value',clamp(t.avg_shade_loss,0,1)*100,n=>fmt(n,1));
-    $('shade-meter').style.width=clamp(t.avg_shade_loss*100,0,100)+'%';
-    $('shade-value').closest('.metric').title='Annual generation without shading: '+energy(t.unshaded_mwh)+
-      '. Estimated generation lost to neighboring shadows: '+energy(Math.max(0,t.unshaded_mwh-t.annual_mwh))+'.';
-    const a=meta.assumptions;
-    set('assumption-label',fmt(a.panel_eff*100)+'% panel efficiency · '+fmt(a.usable_frac*100)+'% eligible roof · '+fmt(a.perf_ratio*100)+'% performance ratio');
-    $('assumption-label').title='Panel efficiency '+fmt(a.panel_eff*100,1)+'%; usable area '+fmt(a.usable_frac*100,1)+'%; performance ratio '+fmt(a.perf_ratio*100,1)+'%; capex '+currency(a.capex_per_kwp)+'/kWp; electricity $'+fmt(a.elec_price,2)+'/kWh; grid CO₂ '+fmt(a.grid_co2_kg_kwh,2)+' kg/kWh; household '+fmt(a.home_kwh)+' kWh/yr.';
-    const ticks=[];
-    for (let i=0;i<4;i++) ticks.push('<span>'+fmt(Math.round((range[0]+(range[1]-range[0])*i/3)/10)*10)+'</span>');
-    $('legend-ticks').innerHTML=ticks.join('');
-    renderChart();
+    set('weather-note',S.mock?'Illustrative preview · not measured':'2025 weather');
+    set('comparison-real-label',S.mock?'Preview':'With shadows');
+    set('unshaded-value',gwh(t.unshaded_mwh));
+    set('energy-value',gwh(t.annual_mwh));
+    const loss=t.unshaded_mwh>0?Math.round(100*(1-t.annual_mwh/t.unshaded_mwh)):0;
+    set('shadow-caption','Shadows cut '+loss+'% of rooftop potential.');
+    set('legend-range',fmt(range[0])+'–'+fmt(range[1])+' kWh/m²/yr');
     renderRanks();
-    $('detail-card').hidden=true;
-    $('leaderboard').hidden=false;
-    updateHeatmapUI();
-    const capex=meta.totals.capex_usd || buildings.reduce((sum,b)=>sum+b.p.capex_usd,0);
+    collapseRanks();
+    const capex=t.capex_usd || buildings.reduce((sum,b)=>sum+b.p.capex_usd,0);
     const slider=$('budget');
     slider.max=Math.ceil(capex);
     slider.step=1;
-    // The initial modest investment makes the community planner legible on
-    // launch while leaving most of the city in the solar potential color ramp.
     const first=S.ranks.find(b=>b.p.capex_usd>0 && Number.isFinite(b.p.payback_yr));
     slider.value=Math.min(capex,Math.ceil(Math.max(capex*.055,first?.p.capex_usd||0)));
     set('budget-max',currency(capex));
     updatePlan(false);
   }
 
-  function countTo(id, target, format, duration=700) {
-    const elt=$(id);
-    const prior=S.countups.get(id);
-    if (prior?.frame) cancelAnimationFrame(prior.frame);
-    const from=prior?.value??0;
-    const obj={value:from,frame:0};
-    S.countups.set(id,obj);
-    const start=performance.now();
-    const tick=now=>{
-      const progress=clamp((now-start)/duration,0,1);
-      obj.value=from+(target-from)*(1-Math.pow(1-progress,3));
-      elt.textContent=format(obj.value);
-      if (progress<1) obj.frame=requestAnimationFrame(tick);
-      else {obj.value=target;elt.textContent=format(target);obj.frame=0;}
-    };
-    obj.frame=requestAnimationFrame(tick);
+  function collapseRanks() {
+    $('rank-toggle').setAttribute('aria-expanded','false');
+    $('rank-body').hidden=true;
   }
 
-  function renderChart() {
-    if (!S.meta) return;
-    const monthly=S.meta.monthly_mwh;
-    const max=Math.max(...monthly,1);
-    const best=monthly.indexOf(Math.max(...monthly));
-    const selectedMonth=new Date(DATE_START+(S.day-1)*DAY_MS).getUTCMonth();
-    const gridTop=8, baseline=67, chartH=baseline-gridTop, left=29, right=300;
-    const cell=(right-left)/12;
-    let html='<defs><linearGradient id="chartGold" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a76b41"/><stop offset="1" stop-color="#ffd37f"/></linearGradient><linearGradient id="chartPeak" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e5a14e"/><stop offset="1" stop-color="#ffe9ad"/></linearGradient></defs>';
-    [0,.5,1].forEach(f=>{
-      const y=baseline-f*chartH;
-      html+='<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#b5c5d1" stroke-opacity=".14" stroke-dasharray="2 3"/><text x="0" y="'+(y+3)+'" text-anchor="start">'+compact(max*f,0)+'</text>';
-    });
-    monthly.forEach((v,i)=>{
-      const x=left+i*cell+3.5, w=cell-7, h=Math.max(v>0?2:0,v/max*chartH), y=baseline-h;
-      if (i===selectedMonth) {
-        html+='<rect x="'+(x-2.5)+'" y="2" width="'+(w+5)+'" height="71" rx="4" fill="#ffffff" fill-opacity=".04" stroke="#e8c580" stroke-opacity=".34" stroke-dasharray="2 2"/>';
-      }
-      html+='<rect class="bar" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="url(#'+(i===best?'chartPeak':'chartGold')+')" opacity="'+(i===best||i===selectedMonth?1:.78)+'"><title>'+MONTHS[i]+': '+fmt(v,1)+' MWh</title></rect>';
-      html+='<text x="'+(x+w/2)+'" y="83" text-anchor="middle" '+(i===selectedMonth?'style="fill:#f6d69a;font-weight:700"':'')+'>'+MONTHS[i]+'</text>';
-    });
-    $('monthly-chart').innerHTML=html;
-    $('monthly-chart').setAttribute('aria-label',monthly.map((v,i)=>MONTHS[i]+' '+fmt(v,1)+' MWh').join(', '));
-    set('best-month','Peak · '+MONTHS[best]);
+  function setBeat(beat) {
+    const next=beat===3?3:2;
+    if (next!==S.beat) {
+      pauseSun(false);
+      S.inspected=null;S.hovered=null;hideTooltip();
+    }
+    S.beat=next;
+    $('app').dataset.beat=String(next);
+    $('shadow-panel').hidden=next!==2;
+    $('plan-panel').hidden=next!==3;
+    document.querySelector('.solar-dock').hidden=next!==2;
+    collapseRanks();
+    // Keep the investment selection bright at daylight on the planning beat.
+    if(next===3 && S.meta){S.minute=720;updateSun();}
+    if(S.map && S.meta){resetCamera(false);drawLayers();}
   }
 
   function roofName(b) {
@@ -772,41 +790,9 @@
       button.dataset.key=b.key;
       button.title=roofName(b)+' · '+energy(b.p.pv_kwh/1000)+' per year';
       button.innerHTML='<span class="rank-number">'+(i+1)+'</span><span class="rank-name"><strong>'+esc(roofName(b))+'</strong><small>'+esc(energy(b.p.pv_kwh/1000))+' / yr</small></span><span class="rank-payback">'+(Number.isFinite(b.p.payback_yr)?fmt(b.p.payback_yr,1)+' yr':'—')+'</span>';
-      button.addEventListener('click',()=>{stopStory(false);inspectRoof(b,true);});
+      button.addEventListener('click',()=>{window.SolarGlobe?.stopStory();inspectRoof(b,true);});
       list.append(button);
     });
-  }
-
-  function updateHeatmapUI(message) {
-    const toggle=$('heatmap-toggle');
-    const available=!!S.raster;
-    toggle.disabled=!available;
-    const preview=$('raster-view');
-    preview.disabled=!available;
-    preview.setAttribute('aria-pressed',String(S.rasterView));
-    preview.querySelector('span').textContent=S.rasterView?'Return to 3D twin':'Inspect raster';
-    set('heatmap-note',message || (S.rasterView?'Annual irradiance · top-down preview':available?(S.mock?'Synthetic roof raster':'Engine irradiance raster · ground level'):(S.rasterURL?'Loading irradiance raster…':'No raster for this city')));
-  }
-
-  function setRasterView(active, animate=true) {
-    if(active===S.rasterView || (active&&!S.raster))return;
-    if(active) {
-      stopStory(false);
-      pauseSun(false);
-      S.rasterCamera=S.map?{center:S.map.getCenter().toArray(),zoom:S.map.getZoom(),pitch:S.map.getPitch(),bearing:S.map.getBearing()}:null;
-      S.rasterView=true;
-      $('heatmap-toggle').checked=true;
-      const opts={center:S.meta.center,zoom:homeZoom(),pitch:0,bearing:0,padding:cameraPadding()};
-      if(animate)S.map?.easeTo({...opts,duration:700,essential:true});else S.map?.jumpTo(opts);
-    } else {
-      S.rasterView=false;
-      const opts=S.rasterCamera?{...S.rasterCamera,padding:cameraPadding()}:{center:S.meta.center,zoom:homeZoom(),pitch:S.meta.pitch,bearing:S.meta.bearing,padding:cameraPadding()};
-      S.rasterCamera=null;
-      if(animate)S.map?.easeTo({...opts,duration:700,essential:true});else S.map?.jumpTo(opts);
-    }
-    set('map-data-mode',S.rasterView?'ANNUAL IRRADIANCE RASTER':S.mock?'SYNTHETIC DEMO':'SHADING-AWARE SOLAR');
-    set('sun-mode-label',S.rasterView?'ANNUAL RASTER PREVIEW':'LIVE 3D SHADOWS');
-    updateHeatmapUI();drawLayers();
   }
 
   function updatePlan(redraw=true) {
@@ -837,11 +823,10 @@
     S.selectedTotals={pv_kwh:pv,homes:pv/S.meta.assumptions.home_kwh,co2_t:co2,payback:paybackN?paybackTotal/paybackN:0,count:selected.size};
     set('selected-count',fmt(selected.size)+' roof'+(selected.size===1?'':'s')+' selected');
     set('spent-label',currency(spent)+' allocated');
-    set('plan-energy',energy(pv/1000));
+    set('plan-energy',gwh(pv/1000));
     set('plan-homes',fmt(S.selectedTotals.homes));
-    set('plan-co2',compact(co2,1)+' t');
+    set('plan-co2',co2<100000?fmt(co2):compact(co2,1));
     set('plan-payback',paybackN?fmt(S.selectedTotals.payback,1)+' yr':'—');
-    if (S.inspected) populateInspector(S.inspected);
     if (redraw) drawLayers();
   }
 
@@ -850,76 +835,42 @@
     slider.style.setProperty('--pct',clamp(pct,0,100)+'%');
   }
 
+  let tooltipKey=null;
   function onRoofHover(info) {
-    if (S.story || !info.object) {
+    if (window.SolarGlobe?.snapshot().story || !info.object) {
       if (S.hovered) {S.hovered=null;drawLayers();}
       hideTooltip();
-      if (S.map) S.map.getCanvas().style.cursor='';
+      if(S.map)S.map.getCanvas().style.cursor='';
       return;
     }
-    const b=info.object.building, p=b.p;
-    if (S.hovered!==b) {
-      S.hovered=b;
-      // Auto-highlight handles hover; only update the extra outline on a new roof.
-      if (!S.inspected) drawLayers();
+    const b=info.object.building,p=b.p;
+    if(S.hovered!==b){S.hovered=b;if(!S.inspected)drawLayers();}
+    if(S.map)S.map.getCanvas().style.cursor='pointer';
+    const tooltip=$('tooltip'), key=b.key+':'+S.beat;
+    if(tooltipKey!==key){
+      tooltipKey=key;
+      tooltip.innerHTML='<strong>'+esc(roofName(b))+'</strong><span>Annual irradiance <b>'+fmt(p.yield_kwh_m2)+' kWh/m²</b></span><span>Annual energy <b>'+esc(energy(p.pv_kwh/1000))+'</b></span>'+
+        (S.beat===2?'<span>Shading loss <b>'+fmt(p.shade_loss*100,1)+'%</b></span>':'<span>Payback <b>'+(Number.isFinite(p.payback_yr)?fmt(p.payback_yr,1)+' yr':'—')+'</b></span>');
     }
-    if (S.map) S.map.getCanvas().style.cursor='pointer';
-    const tooltip=$('tooltip');
-    tooltip.innerHTML='<div class="tooltip-title">'+esc(roofName(b))+'<span>#'+fmt(b.displayRank)+' ROI</span></div>'+
-      '<div class="tooltip-grid"><span>Height · roof area</span><strong>'+fmt(p.h)+' m · '+fmt(p.area_m2)+' m²</strong>'+
-      '<span>Solar irradiance</span><strong>'+fmt(p.yield_kwh_m2)+' kWh/m²</strong>'+
-      '<span>Annual energy</span><strong>'+esc(energy(p.pv_kwh/1000))+'</strong>'+
-      '<span>PV capacity</span><strong>'+fmt(p.pv_kwp,1)+' kWp</strong>'+
-      '<span>Shading loss</span><strong>'+fmt(p.shade_loss*100,1)+'%</strong>'+
-      '<span>Payback · CO₂ avoided</span><strong>'+(Number.isFinite(p.payback_yr)?fmt(p.payback_yr,1)+' yr':'—')+' · '+fmt(p.co2_t,1)+' t</strong></div>'+
-      '<div class="tooltip-meter"><i style="width:'+clamp(p.shade_loss*100,0,100)+'%"></i></div>'+
-      '<div class="tooltip-foot">'+icon('crosshair')+' Click to inspect rooftop</div>';
     tooltip.hidden=false;
-    const bounds=tooltip.getBoundingClientRect();
-    tooltip.style.left=clamp(info.x+16,8,innerWidth-bounds.width-10)+'px';
-    tooltip.style.top=clamp(info.y+14,8,innerHeight-bounds.height-10)+'px';
+    // Fixed tooltip width and bounded three-row height avoid a forced
+    // layout after every pointer move. Composite the position only.
+    const width=Math.min(264,innerWidth-16);
+    tooltip.style.transform='translate3d('+clamp(info.x+16,8,innerWidth-width-8)+'px,'+clamp(info.y+14,8,innerHeight-128)+'px,0)';
   }
 
-  function hideTooltip() { $('tooltip').hidden=true; }
-
-  function populateInspector(b) {
-    const p=b.p;
-    set('detail-title',roofName(b));
-    set('detail-rank','Rank #'+fmt(b.displayRank)+' · '+(S.selected.has(b.key)?'In community plan':'Rooftop solar assessment'));
-    set('detail-yield',fmt(p.yield_kwh_m2));
-    set('detail-shade',fmt(p.shade_loss*100,1)+'%');
-    $('detail-shade-meter').style.width=clamp(p.shade_loss*100,0,100)+'%';
-    const metrics=[
-      ['Building height',fmt(p.h)+' m'],
-      ['Roof area',fmt(p.area_m2)+' m²'],
-      ['Usable roof',fmt(p.usable_m2)+' m²'],
-      ['Peak system',fmt(p.pv_kwp,1)+' kWp'],
-      ['Annual energy',energy(p.pv_kwh/1000)],
-      ['CO₂ avoided',fmt(p.co2_t,1)+' t/yr'],
-      ['Investment',currency(p.capex_usd)],
-      ['Payback',Number.isFinite(p.payback_yr)?fmt(p.payback_yr,1)+' yr':'—']
-    ];
-    $('detail-metrics').innerHTML=metrics.map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('');
-  }
+  function hideTooltip() { $('tooltip').hidden=true;tooltipKey=null; }
 
   function inspectRoof(b,fly=false) {
-    if (!b) return;
-    S.inspected=b;
-    hideTooltip();
-    populateInspector(b);
-    $('leaderboard').hidden=true;
-    $('detail-card').hidden=false;
-    if(mobileLayout.matches&&!S.story){setMobileDrawer('tools');$('detail-card').scrollIntoView({block:'nearest'});}
-    drawLayers();
-    if (fly) focusRoof(b);
+    if(!b)return;
+    S.inspected=b;hideTooltip();
+    renderRanks();drawLayers();
+    if(fly)focusRoof(b);
   }
 
   function closeInspector() {
     S.inspected=null;S.hovered=null;
-    $('detail-card').hidden=true;
-    $('leaderboard').hidden=false;
-    renderRanks();
-    drawLayers();
+    renderRanks();drawLayers();hideTooltip();
   }
 
   // ------------------------- Solar geometry ----------------------------
@@ -973,53 +924,55 @@
     S.ambient.intensity=day?.96:.75;
     S.ambient.color=day?[225,235,255]:[169,191,244];
     S.lighting.shadowColor=[.012,.019,.035,day?.82:0];
-    // Effect objects are intentionally reused; force a redraw after mutating
-    // their light properties so every slider tick updates the shadow pass.
-    S.overlay?.setProps({effects:[S.lighting]});
-    S.overlay?._deck?.redraw('solar simulation');
-    S.map?.triggerRepaint();
+    // Update the existing light uniforms in place. The pinned Deck renderer
+    // consumes this dirty flag once on its next frame, without an additional
+    // MapLibre repaint or a second immediate shadow pass.
+    const renderer=S.overlay?._deck;
+    if(renderer){renderer._needsRedraw='solar simulation';wakeDeck();}
   }
 
+  let lastSunDate='';
   function updateSun(updateDate=false) {
     if(!S.meta)return;
     const m=S.meta;
     const pos=solarPosition(S.day,S.minute,m.lat,m.lon,m.tz_offset_h);
-    const hours=daylight(S.day,m.lat,m.lon,m.tz_offset_h);
-    $('day-slider').value=S.day;
-    $('time-slider').value=Math.round(S.minute/5)*5;
-    styleSlider($('day-slider'));styleSlider($('time-slider'));
-    const date=new Date(DATE_START+(S.day-1)*DAY_MS);
-    set('date-label',MONTHS[date.getUTCMonth()]+' '+date.getUTCDate()+', '+YEAR);
+    const dateKey=m.lat+':'+m.lon+':'+m.tz_offset_h+':'+S.day;
+    if(updateDate||dateKey!==lastSunDate){
+      lastSunDate=dateKey;
+      const hours=daylight(S.day,m.lat,m.lon,m.tz_offset_h);
+      $('day-slider').value=S.day;styleSlider($('day-slider'));
+      const date=new Date(DATE_START+(S.day-1)*DAY_MS);
+      set('date-label',MONTHS[date.getUTCMonth()]+' '+date.getUTCDate()+', '+YEAR);
+      $('daylight-band').style.left=(hours.rise/1440*100)+'%';
+      $('daylight-band').style.width=((hours.set-hours.rise)/1440*100)+'%';
+      const offset=m.tz_offset_h;
+      $('time-label').title='Fixed local standard time (UTC'+(offset>=0?'+':'')+offset+')';
+    }
+    $('time-slider').value=Math.round(S.minute/5)*5;styleSlider($('time-slider'));
     set('time-label',formatTime(S.minute));
-    set('sun-elevation',fmt(pos.elevation,1)+'°');
-    set('sun-azimuth',fmt(pos.azimuth,1)+'°');
-    set('sunrise-label',hours.polar==='night'?'Polar night':hours.polar==='day'?'24-hour daylight':'Sunrise '+formatTime(hours.rise)+' · Sunset '+formatTime(hours.set));
     set('sun-condition',pos.elevation<-6?'Night':pos.elevation<=0?'Twilight':pos.elevation<12?'Low sun · long shadows':'Sun above horizon');
-    $('daylight-band').style.left=(hours.rise/1440*100)+'%';
-    $('daylight-band').style.width=((hours.set-hours.rise)/1440*100)+'%';
-    const offset=m.tz_offset_h;
-    $('time-label').title='Fixed local standard time (UTC'+(offset>=0?'+':'')+offset+')';
     applySunLighting(pos,timestamp(S.day,S.minute,m.tz_offset_h));
-    if(updateDate)renderChart();
   }
 
   function playButton() {
     const btn=$('play-btn');
     btn.setAttribute('aria-pressed',String(S.playing));
-    btn.innerHTML=icon(S.playing?'pause':'play')+'<span>'+(S.playing?'Pause day':S.paused?'Resume day':'Play day')+'</span><kbd>␣</kbd>';
+    btn.innerHTML=icon(S.playing?'pause':'play')+'<span>'+(S.playing?'Pause day':S.paused?'Resume day':'Play day')+'</span>';
   }
 
   function pauseSun(keepPaused=true) {
     if(S.playFrame)cancelAnimationFrame(S.playFrame);
     S.playFrame=0;
+    const wasPlaying=S.playing,wasPaused=S.paused;
     if(keepPaused&&S.playing)S.paused=true;
     else if(!keepPaused)S.paused=false;
-    S.playing=false;playButton();
+    S.playing=false;
+    if(wasPlaying||wasPaused!==S.paused)playButton();
+    if(wasPlaying)updateRenderQuality();
   }
 
   function startSun(restart=false,duration=14500) {
-    if (!S.meta || S.playing) return;
-    if(S.rasterView)setRasterView(false);
+    if (!S.meta || S.playing || !cityVisible()) return;
     const hours=daylight(S.day,S.meta.lat,S.meta.lon,S.meta.tz_offset_h);
     if(hours.polar==='night') {showNotice('The sun stays below the horizon on this date.');return;}
     if(restart||!S.paused||S.minute<hours.rise||S.minute>=hours.set)S.minute=hours.rise;
@@ -1027,13 +980,13 @@
     const delta=hours.set-beginMinute;
     if(delta<=0)return;
     const runTime=Math.max(1500,duration*delta/Math.max(1,hours.set-hours.rise));
-    S.playing=true;S.paused=false;playButton();updateSun();
+    S.playing=true;S.paused=false;playButton();updateRenderQuality();updateSun();
     const start=performance.now();
     let lastRender=0;
     const tick=now=>{
-      if(!S.playing)return;
+      if(!S.playing||!cityVisible())return;
       const f=clamp((now-start)/runTime,0,1);
-      if(now-lastRender>75||f>=1) {
+      if(now-lastRender>(softwareCity?90:32)||f>=1) {
         S.minute=beginMinute+f*delta;
         updateSun();
         lastRender=now;
@@ -1049,158 +1002,65 @@
     else startSun(false);
   }
 
-  // -------------------------- Pitch story ------------------------------
-  function storyStage(text,progress) {
-    $('story-banner').hidden=false;
-    set('story-caption',text);
-    $('story-banner').querySelector('.story-progress').style.width=progress+'%';
-  }
-
-  function later(fn,ms) {
-    const id=setTimeout(()=>{if(S.story)fn();},ms);
-    S.storyTimeouts.push(id);
-  }
-
-  function startStory() {
-    if(!S.meta||!S.map)return;
-    stopStory(false);
-    pauseSun(false);
-    if(S.rasterView)setRasterView(false,false);
-    closeInspector();
-    S.story={started:Date.now()};
-    $('story-btn').innerHTML=icon('pause')+'<span>End story</span>';
-    $('story-btn').classList.add('active');
-    S.day=172;S.minute=480;updateSun(true);
-    storyStage('Every rooftop holds an energy opportunity',8);
-    S.map.flyTo({center:S.meta.center,zoom:homeZoom(),pitch:58,bearing:S.meta.bearing-15,padding:cameraPadding(),duration:1800,essential:true});
-    later(()=>{
-      storyStage('A city-scale digital twin, illuminated by real sunlight',30);
-      S.map.easeTo({bearing:S.meta.bearing+48,pitch:61,zoom:homeZoom()+.12,duration:4200,essential:true});
-    },1900);
-    later(()=>{
-      const b=S.ranks[0];
-      if (b) {
-        storyStage('The highest-return rooftop, up close',55);
-        inspectRoof(b,true);
-      }
-    },6500);
-    later(()=>{
-      storyStage('Follow the sun. Watch the shadows move.',77);
-      startSun(true,10000);
-      S.map.easeTo({bearing:S.map.getBearing()+28,duration:9000,essential:true});
-    },8650);
-    later(()=>{
-      pauseSun(false);
-      closeInspector();
-      resetCamera(true);
-      storyStage('Turn rooftop potential into community solar',100);
-      const slider=$('budget');
-      slider.value=Math.max(+slider.value,Math.round(+slider.max*.12));
-      updatePlan();
-    },19000);
-    later(()=>stopStory(false),22500);
-  }
-
-  function stopStory(stopCamera=true) {
-    if(S.story) {
-      pauseSun(false);
-      if(stopCamera)S.map?.stop();
-    }
-    S.story=null;
-    S.storyTimeouts.forEach(clearTimeout);S.storyTimeouts=[];
-    $('story-banner').hidden=true;
-    $('story-btn').classList.remove('active');
-    $('story-btn').innerHTML=icon('story')+'<span>Story mode</span>'+icon('arrow');
-  }
-
+  // The globe coordinator owns the three-beat tour. City controls can
+  // interrupt it without introducing a second set of narrative overlays.
   let noticeTimer=0;
   function showNotice(message) {
-    if(S.story)return;
-    $('story-banner').hidden=false;
-    set('story-caption',message);
-    $('story-banner').querySelector('.story-progress').style.width='0%';
+    set('notice',message);$('notice').hidden=false;
     clearTimeout(noticeTimer);
-    noticeTimer=setTimeout(()=>{if(!S.story)$('story-banner').hidden=true;},3800);
+    noticeTimer=setTimeout(()=>$('notice').hidden=true,3500);
   }
 
-  // On small screens the map stays full-screen, with a compact KPI drawer.
-  const mobileLayout=matchMedia('(max-width:820px)');
-  function setMobileDrawer(mode) {
-    const app=$('app');
-    app.classList.toggle('city-drawer-expanded',mode==='city');
-    app.classList.toggle('tools-drawer-expanded',mode==='tools');
-    $('city-sheet-toggle').setAttribute('aria-expanded',String(mode==='city'));
-    $('tools-sheet-toggle').setAttribute('aria-expanded',String(mode==='tools'));
-    if(mode==='tools')$('city-tools').scrollTop=0;
-    if(mode==='city')$('city-sidebar').scrollTop=0;
-  }
-  function setupMobileDrawers() {
-    const dock=document.querySelector('.solar-dock');
-    const anchor=document.createComment('Desktop solar controls');
-    dock.before(anchor);
-    function layout(){
-      if(mobileLayout.matches)$('city-tools').prepend(dock);
-      else anchor.after(dock);
-      setMobileDrawer('compact');
-    }
-    layout();
-    mobileLayout.addEventListener('change',layout);
-    $('city-sheet-toggle').addEventListener('click',()=>setMobileDrawer($('app').classList.contains('city-drawer-expanded')?'compact':'city'));
-    $('tools-sheet-toggle').addEventListener('click',()=>setMobileDrawer($('app').classList.contains('tools-drawer-expanded')?'compact':'tools'));
+  let planFrame=0,sunFrame=0;
+  function cancelSliderFrames(){
+    if(planFrame)cancelAnimationFrame(planFrame);
+    if(sunFrame)cancelAnimationFrame(sunFrame);
+    planFrame=sunFrame=0;
   }
 
-  // ------------------------------ Events -------------------------------
   function attachEvents() {
-    setupMobileDrawers();
+    const stopStory=(pausePlayback=true)=>window.SolarGlobe?.stopStory(pausePlayback);
     $('city-select').addEventListener('change',e=>{
+      stopStory();
       const city=S.cities.find(c=>c.id===e.target.value);
       if(city)loadCity(city);
     });
-    let planFrame=0;
     $('budget').addEventListener('input',()=>{
       if(!planFrame)planFrame=requestAnimationFrame(()=>{planFrame=0;updatePlan();});
     });
-    $('heatmap-toggle').addEventListener('change',()=>{
-      if(!$('heatmap-toggle').checked&&S.rasterView)setRasterView(false);
-      else drawLayers();
-    });
-    $('raster-view').addEventListener('click',()=>setRasterView(!S.rasterView));
-    $('day-slider').addEventListener('input',e=>{
-      stopStory(false);pauseSun(false);S.day=+e.target.value;updateSun(true);
-    });
-    $('time-slider').addEventListener('input',e=>{
-      stopStory(false);pauseSun(false);S.minute=+e.target.value;updateSun();
-    });
-    $('play-btn').addEventListener('click',()=>{if(S.story)stopStory(false);toggleSun();});
+    const sliderInput=e=>{
+      stopStory();pauseSun(false);
+      if(e.target.id==='day-slider')S.day=+e.target.value;
+      else S.minute=+e.target.value;
+      if(!sunFrame)sunFrame=requestAnimationFrame(()=>{sunFrame=0;updateSun();});
+    };
+    $('day-slider').addEventListener('input',sliderInput);
+    $('time-slider').addEventListener('input',sliderInput);
+    $('play-btn').addEventListener('click',()=>{stopStory(false);toggleSun();});
     $('rank-toggle').addEventListener('click',()=>{
       const expanded=$('rank-toggle').getAttribute('aria-expanded')==='true';
       $('rank-toggle').setAttribute('aria-expanded',String(!expanded));
       $('rank-body').hidden=expanded;
     });
-    $('close-detail').addEventListener('click',closeInspector);
-    $('focus-roof').addEventListener('click',()=>focusRoof(S.inspected));
-    $('zoom-in').addEventListener('click',()=>S.map?.zoomIn({duration:350}));
-    $('zoom-out').addEventListener('click',()=>S.map?.zoomOut({duration:350}));
-    $('north').addEventListener('click',()=>S.map?.resetNorth({duration:500}));
-    $('reset-view').addEventListener('click',()=>{stopStory();if(S.rasterView)setRasterView(false,false);closeInspector();resetCamera();});
-    $('story-btn').addEventListener('click',()=>S.story?stopStory():window.SolarGlobe?.startStory());
-    $('story-stop').addEventListener('click',()=>{stopStory();$('story-banner').hidden=true;});
+    $('zoom-in').addEventListener('click',()=>S.map?.zoomIn({duration:motionDuration(350)}));
+    $('zoom-out').addEventListener('click',()=>S.map?.zoomOut({duration:motionDuration(350)}));
+    $('reset-view').addEventListener('click',()=>{stopStory();closeInspector();resetCamera();});
     document.addEventListener('keydown',e=>{
       if(document.body.classList.contains('globe-active'))return;
-      if(e.code==='Space'&&!e.repeat&&!/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)&&!e.target.isContentEditable) {
-        e.preventDefault();if(S.story)stopStory(false);toggleSun();
+      if(S.beat===2&&e.code==='Space'&&!e.repeat&&!/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)&&!e.target.isContentEditable) {
+        e.preventDefault();stopStory(false);toggleSun();
       }
-      if(e.key==='Escape'){if(S.story)stopStory();else if(S.inspected)closeInspector();}
+      if(e.key==='Escape'){stopStory();if(S.inspected)closeInspector();}
     });
     let resizeTimer=0;
     window.addEventListener('resize',()=>{
       clearTimeout(resizeTimer);
-      resizeTimer=setTimeout(()=>{if(S.map)S.map.jumpTo({padding:cameraPadding()});},120);
+      resizeTimer=setTimeout(()=>{if(S.map&&cityVisible()){S.map.setPixelRatio(pixelRatio());S.overlay?.setProps({useDevicePixels:deckPixelRatio()});S.map.jumpTo({padding:cameraPadding()});wakeDeck();}},120);
     });
   }
 
   async function refreshCities() {
-    if(!S.ready||S.story||S.playing||$('city-select').disabled||document.body.classList.contains('globe-active'))return;
+    if(!S.ready||window.SolarGlobe?.snapshot().story||S.playing||$('city-select').disabled||document.body.classList.contains('globe-active'))return;
     const cities=await listCities();
     if(!cities?.length)return;
     if(S.mock) {
@@ -1232,22 +1092,29 @@
         document.head.append(node);
       });
     }
-    for(const [available,src] of scripts){
-      if(available())continue;
-      if(await loadScript(src)&&available())continue;
+    await Promise.all(scripts.map(async ([available,src])=>{
+      if(available())return;
+      if(await loadScript(src)&&available())return;
       const cdn=document.querySelector('script[data-src="'+src+'"]')?.dataset.cdn;
       if(cdn)await loadScript(cdn);
-    }
+    }));
   }
 
   // The globe is the landing view; initialize the expensive city renderer
   // only when a visitor requests a twin. Keep the layout mounted for padding.
   attachEvents();
   let cityLibraryPromise;
+  function prepareTwin(id){
+    cityLibraryPromise ||= loadCityLibraries();
+    if(id)listCities().then(cities=>{if(cities?.some(c=>c.id===id))preloadTwin(id);});
+  }
   async function openTwin(id,onProgress) {
+    const token=++S.openToken;
+    setCityActive(true);
     onProgress?.('Loading the city renderer…');
     const libraries=(cityLibraryPromise ||= loadCityLibraries());
     const cities = await listCities() || [];
+    if(token!==S.openToken||!S.cityActive)return false;
     const city = cities.find(c=>c.id===id);
     if (!city && id!=='nyc') return false;
     S.cities = city ? cities : [...cities, ...SAMPLE_CITIES];
@@ -1258,7 +1125,7 @@
     }
     if (await loadCity(city || SAMPLE_CITIES[0],{initial:!S.ready,onProgress,libraries})) return true;
     // A partially-published NYC can still be explored in the labeled preview.
-    if (id==='nyc') {
+    if (id==='nyc' && token===S.openToken && S.cityActive) {
       S.cities = [...cities.filter(c=>c.id!=='nyc'), ...SAMPLE_CITIES];
       cityOptions();
       return loadCity(SAMPLE_CITIES[0],{initial:!S.ready,onProgress,libraries});
@@ -1271,17 +1138,19 @@
   window.SolarTwin=Object.freeze({
     snapshot:()=>({
       ready:S.ready,mock:S.mock,city:S.city?.id,buildings:S.buildings.length,
-      parts:S.parts.length,selected:S.selected.size,budget:S.budget,spent:S.spent,
+      parts:S.parts.length,selected:S.selected.size,budget:S.budget,spent:S.spent,focused:S.inspected?.p.id??null,
       plan:S.selectedTotals,day:S.day,minute:S.minute,playing:S.playing,
-      story:!!S.story,raster:!!S.raster,rasterView:S.rasterView,hasMap:!!S.map,hasOverlay:!!S.overlay,
+      render:{active:cityVisible(),deckRunning:!!S.overlay?._deck?.animationLoop?._running,draws:deckRenderCount,pixelRatio:deckPixelRatio(),software:softwareCity},
+      beat:S.beat,story:!!window.SolarGlobe?.snapshot().story,hasMap:!!S.map,hasOverlay:!!S.overlay,
       range:S.range?.slice(),totals:S.meta?.totals,
       view:S.map?{center:S.map.getCenter().toArray(),zoom:S.map.getZoom(),pitch:S.map.getPitch(),bearing:S.map.getBearing()}:null,
       sun:S.meta?solarPosition(S.day,S.minute,S.meta.lat,S.meta.lon,S.meta.tz_offset_h):null
     }),
     solarPosition,
-    listCities,getCityMeta,openTwin,startStory,
-    leaveCity:()=>{stopStory();pauseSun(false);hideTooltip();setMobileDrawer('compact');},
-    resizeCity:()=>{S.map?.resize();},
+    listCities,getCityMeta,preloadTwin,prepareTwin,openTwin,setBeat,startSun,pauseSun,
+    startStory:()=>window.SolarGlobe?.startStory(),
+    leaveCity:()=>{++S.openToken;++S.cityToken;cancelSliderFrames();pauseSun(false);setCityActive(false);hideTooltip();collapseRanks();},
+    resizeCity:()=>{setCityActive(true);S.map?.resize();resetCamera(false);wakeDeck();},
     pickAt:(x,y)=>{
       try{
         const info=S.overlay?.pickObject({x,y,radius:3});

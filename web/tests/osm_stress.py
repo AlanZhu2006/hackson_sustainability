@@ -59,10 +59,12 @@ with sync_playwright() as pw:
         else:route.fulfill(status=404,body='Missing test fixture')
     page.route('**/data/**',serve)
     page.goto('http://localhost:8765/web/',wait_until='domcontentloaded',timeout=30000)
-    page.wait_for_function('SolarTwin.snapshot().ready',timeout=90000)
+    page.locator('#globe-explore').click()
+    page.wait_for_function('SolarTwin.snapshot().ready && SolarGlobe.snapshot().mode==="city"',timeout=90000)
     page.wait_for_timeout(4500)
     print('State',json.dumps(page.evaluate('SolarTwin.snapshot()')),flush=True)
     page.screenshot(path='tests/osm-stress.png',timeout=40000)
+    page.locator('#step-plan').click()
     page.locator('#budget').evaluate("(el)=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))}")
     page.wait_for_timeout(1500)
     print('Full selected',page.evaluate('SolarTwin.snapshot().selected'),flush=True)
@@ -72,7 +74,7 @@ with sync_playwright() as pw:
         page.mouse.move(x,y)
         page.wait_for_timeout(500)
         if page.locator('#tooltip').is_visible():
-            print('Picking',page.locator('#tooltip .tooltip-title').inner_text(),flush=True)
+            print('Picking',page.locator('#tooltip > strong').inner_text(),flush=True)
             break
     print('Errors',errors,flush=True)
     assert not errors

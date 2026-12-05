@@ -58,8 +58,8 @@ with sync_playwright() as pw:
     page.goto(HOST+PREFIX,wait_until='domcontentloaded')
     page.wait_for_url('**/web/',timeout=30000)
     page.wait_for_function("SolarGlobe.snapshot().ready && SolarGlobe.snapshot().published.length===17",timeout=90000)
-    page.wait_for_function("document.querySelectorAll('#shading-ranks button').length===3",timeout=30000)
-    page.locator('#atlas-twins').click()
+    assert not page.locator("#atlas-sheet-content").is_visible()
+    page.locator("#atlas-sheet-toggle").click()
     assert set(page.locator('.atlas-row').evaluate_all('rows=>rows.map(r=>r.dataset.twin)'))==set(IDS)
     page.wait_for_function('SolarGlobe.snapshot().rings===17 && SolarGlobe.snapshot().labels<=3',timeout=10000)
     # The HTML ring layer mounts only the currently-visible hemisphere; the
@@ -67,21 +67,22 @@ with sync_playwright() as pw:
     assert page.locator('.globe-base-ring').count()>0
     assert page.locator('.globe-marker').count()<=3
     assert not any(p.endswith(('_buildings.geojson','_irr.png','_splats.bin','/vendor/deck.gl.js','/vendor/maplibre-gl.js')) for p in requests)
-    def displayed_number(selector):return int(page.locator(selector).inner_text().replace(',',''))
-    assert displayed_number('#stat-energy')==round(sum(m['totals']['annual_mwh'] for m in metas.values()))
-    assert displayed_number('#stat-homes')==round(sum(m['totals']['homes_powered'] for m in metas.values()))
-    top=page.locator('#shading-ranks li button span').all_text_contents()
-    assert top==[metas[cid]['name'] for cid in IDS[-1:-4:-1]],top
+    assert '17 city twins' in page.locator('#globe-nyc-note').inner_text()
+    assert page.locator('#shading-check, .globe-stats').count()==0
     page.locator('.atlas-row[data-twin="london"]').click()
     page.wait_for_function("SolarGlobe.snapshot().mode==='city' && SolarTwin.snapshot().city==='london'",timeout=90000)
     assert not page.locator('#map-error').is_visible()
     assert set(page.locator('#city-select option').evaluate_all('opts=>opts.map(o=>o.value)'))==set(IDS)
-    assert page.locator('#gauss-link').get_attribute('href')=='gaussian/?city=london'
+    assert page.locator('#gauss-link').get_attribute('href')=='gaussian/'
+    t=metas['london']['totals']
+    assert abs(float(page.locator('#unshaded-value').inner_text())-t['unshaded_mwh']/1000)<.051
+    assert abs(float(page.locator('#energy-value').inner_text())-t['annual_mwh']/1000)<.051
+    assert f'cut {round(100*(1-t["annual_mwh"]/t["unshaded_mwh"]))}%' in page.locator('#shadow-caption').inner_text()
     page.goto(HOST+PREFIX+'pitch/#5',wait_until='domcontentloaded')
     page.wait_for_function("document.querySelectorAll('.city-row.loaded').length===17",timeout=30000)
     assert '17 / 17' in page.locator('#live-status').inner_text()
     assert set(page.locator('#city-results .city-row').evaluate_all('rows=>rows.map(r=>r.dataset.city)'))==set(IDS)
     assert PREFIX+'data/' not in requests,requests
     assert not errors,errors
-    print('PASS simulated GitHub Pages: root redirect; 81 GHI cities, 17 rings and ≤3 labels; all 17 filtered/dropdown/pitch; exact aggregate and ranked districts; lazy downloads; no directory requests or console errors.')
+    print('PASS simulated GitHub Pages: root redirect; 81 GHI cities, 17 rings and ≤3 labels; all 17 filtered/dropdown/pitch; exact city shadow comparison; lazy downloads; no directory requests or console errors.')
     browser.close()

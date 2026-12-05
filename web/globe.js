@@ -10,10 +10,10 @@
   const $ = id => document.getElementById(id);
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—';
-  const palette = [[50,34,105],[110,37,140],[181,44,131],[237,96,79],[255,180,82],[255,243,164]];
+  const palette = [[13,8,135],[126,3,168],[204,71,120],[248,149,64],[240,249,33]];
   const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
   const resourceColor = (value, alpha=1) => {
-    const t=clamp((value-800)/1400,0,1)*5, i=Math.min(4,Math.floor(t)), f=t-i;
+    const t=clamp((value-800)/1400,0,1)*(palette.length-1), i=Math.min(palette.length-2,Math.floor(t)), f=t-i;
     const rgb=palette[i].map((v,j)=>Math.round(v+(palette[i+1][j]-v)*f));
     return alpha===1 ? 'rgb('+rgb.join(',')+')' : 'rgba('+rgb.join(',')+','+alpha+')';
   };
@@ -36,14 +36,50 @@
     ['Perth','Australia',-31.95,115.86,2080],['Beijing','China',39.90,116.41,1530]
   ].map(([name,country,lat,lon,ghi_kwh_m2,twin=null])=>({name,country,lat,lon,ghi_kwh_m2,pv_kwh_kwp:ghi_kwh_m2*.8,twin}));
   const nycFallback=preview[0];
-  const S={globe:null,cities:preview.slice(),published:new Set(),real:false,selected:null,filter:'all',rotating:!matchMedia('(prefers-reduced-motion: reduce)').matches,mode:'globe',flight:0,refreshing:false,selectionSerial:0,dataRendered:false,insightVersion:0,manifest:[]};
+  const S={globe:null,cities:preview.slice(),published:new Set(),real:false,selected:null,beat:1,story:false,storyToken:0,rendering:false,rotating:!matchMedia('(prefers-reduced-motion: reduce)').matches,mode:'globe',flight:0,refreshing:false,selectionSerial:0,dataRendered:false,manifest:[]};
   const home={lat:24,lng:-51,altitude:1.64};
-  const homeView=()=>({...home,altitude:matchMedia('(max-width:820px)').matches?3.25:home.altitude});
+  const homeView=()=>({...home,altitude:matchMedia('(max-width:820px)').matches?1.95:home.altitude});
+  const motionDuration=ms=>matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const openable=d=>d.twin && (S.published.has(d.twin)||d.twin==='nyc');
-  const height=d=>clamp(d.ghi_kwh_m2/2200,.2,1.25)*.17;
+  const height=d=>clamp(d.ghi_kwh_m2/2200,.2,1.25)*.12;
+  const pixelRatio=()=>Math.min(devicePixelRatio||1,matchMedia('(max-width:820px), (pointer:coarse)').matches?1.25:1.75);
+  // Software WebGL has no multisample/fill-rate accelerator. Preserve the
+  // CSS size and a crisp UI, but limit the moving globe's backing buffer.
+  let softwareGlobe=false;
+  const globePixelRatio=()=>softwareGlobe?Math.min(pixelRatio(),.80):pixelRatio();
+  function softwareRenderer(gl){
+    const info=gl.getExtension('WEBGL_debug_renderer_info');
+    return /swiftshader|llvmpipe|software/i.test(info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+  }
+  function usesSoftwareWebGL(){
+    // Multisampling on SwiftShader is prohibitively expensive. Probe a tiny
+    // context before creating the globe so actual GPUs retain antialiasing.
+    try{
+      const probe=document.createElement('canvas');probe.width=probe.height=1;
+      const gl=probe.getContext('webgl2',{antialias:false});
+      if(!gl)return false;
+      const software=softwareRenderer(gl);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return software;
+    }catch(_){return false;}
+  }
   const canonical=d=>S.cities.find(c=>c.name===d.name&&c.country===d.country)||d;
-  const cityLabel=raw=>{const d=canonical(raw);return '<div class="globe-tip"><strong>'+esc(d.name)+' · '+esc(d.country)+'</strong><span>Solar resource <b>'+fmt(d.ghi_kwh_m2)+'</b> kWh/m²/yr</span><span>PV estimate <b>'+fmt(d.pv_kwh_kwp)+'</b> kWh/kWp</span>'+(d.twin?'<span style="color:#ffd391">'+(openable(d)?'DIGITAL TWIN ▸':'DIGITAL TWIN · PUBLISHING')+'</span>':'')+(!S.real?'<span>Illustrative preview</span>':'')+'</div>';};
+  const cityLabel=raw=>{const d=canonical(raw);return '<div class="globe-tip"><strong>'+esc(d.name)+' · '+esc(d.country)+'</strong><span>Solar resource <b>'+fmt(d.ghi_kwh_m2)+'</b> kWh/m²/yr</span><span>PV estimate <b>'+fmt(d.pv_kwh_kwp)+'</b> kWh/kWp</span>'+(d.twin?'<span>'+(openable(d)?'Explore city twin':'Twin publishing')+'</span>':'')+(!S.real?'<span>Illustrative preview</span>':'')+'</div>';};
+  let hoverTimer=0, hoverTwin=null;
+  function queuePreload(d){
+    const city=canonical(d||{});
+    const id=city.twin&&S.published.has(city.twin)?city.twin:null;
+    if(id===hoverTwin)return;
+    clearTimeout(hoverTimer);hoverTwin=id;
+    if(id)hoverTimer=setTimeout(()=>{if(S.mode==='globe'&&!document.hidden)SolarTwin.preloadTwin(id);},120);
+  }
+  function preloadOnIntent(el,d){
+    el.addEventListener('pointerenter',()=>queuePreload(d));
+    el.addEventListener('pointerleave',()=>queuePreload(null));
+    el.addEventListener('focus',()=>queuePreload(d));
+    el.addEventListener('blur',()=>queuePreload(null));
+  }
   function marker(d) {
     if(d.base){
       const ring=document.createElement('button');
@@ -51,24 +87,20 @@
       ring.setAttribute('aria-label','Explore '+d.name+' twin');ring.title=d.name+' · Digital twin';
       ring.addEventListener('click',e=>{e.stopPropagation();selectCity(d);});
       ring.addEventListener('pointerdown',e=>e.stopPropagation());
+      preloadOnIntent(ring,d);
       return ring;
     }
     const el=document.createElement('div');
     el.className='globe-beacon';
-    el.style.setProperty('--beacon-color',resourceColor(d.ghi_kwh_m2));
-    const glow=document.createElement('span');
-    glow.className='beacon-glow';
-    el.append(glow);
-    if(d.showLabel){
-      const button=document.createElement('button');
-      button.type='button';button.className='globe-marker'+(d.twin==='barcelona'?' marker-left':'');
-      button.dataset.twin=d.twin;
-      button.innerHTML='<strong>'+esc(d.name)+'</strong><small>DIGITAL TWIN ▸</small>';
-      button.title=openable(d)?'Explore '+d.name:'Digital twin data publishing';
-      button.addEventListener('click',e=>{e.stopPropagation();selectCity(d);});
-      button.addEventListener('pointerdown',e=>e.stopPropagation());
-      el.append(button);
-    }
+    const button=document.createElement('button');
+    button.type='button';button.className='globe-marker';
+    button.dataset.twin=d.twin;
+    button.innerHTML='<strong>'+esc(d.name)+'</strong>';
+    button.title='Explore '+d.name;
+    button.addEventListener('click',e=>{e.stopPropagation();selectCity(d);});
+    button.addEventListener('pointerdown',e=>e.stopPropagation());
+    preloadOnIntent(button,d);
+    el.append(button);
     return el;
   }
   // Light the day side and blend NASA night lights across a soft solar
@@ -104,26 +136,38 @@
           float solarCos = dot(normalize(solarNormal),normalize(solarDirection));
           float solarDay = smoothstep(-0.16,0.16,solarCos);
           vec3 solarNight = texture2D(solarNightMap,vMapUv).rgb;
-          outgoingLight = mix(outgoingLight * .23 + solarNight * 1.1, outgoingLight, solarDay);
+          outgoingLight = mix(outgoingLight * .33 + solarNight * .85, outgoingLight, solarDay);
           #include <opaque_fragment>`);
       };
       mat.needsUpdate=true;
       $('globe-sun-label').hidden=false;
-      setInterval(update,60000);
+      setInterval(()=>{if(S.rendering)update();},60000);
     };
     image.src='vendor/img/earth-night.jpg';
   }
   function rotate(value=S.rotating) {
     S.rotating=value;
-    if(S.globe)S.globe.controls().autoRotate=value&&S.mode==='globe';
+    if(S.globe)S.globe.controls().autoRotate=value&&S.mode==='globe'&&!document.hidden;
     const b=$('globe-rotate');
     b.innerHTML='<svg class="icon"><use href="#i-'+(value?'pause':'play')+'"/></svg>';
     b.title=value?'Pause globe rotation':'Resume globe rotation';
     b.setAttribute('aria-label',b.title);
   }
+  function setGlobeRendering(active){
+    if(!S.globe)return;
+    const visible=active&&!document.hidden;
+    S.rendering=visible;
+    if(visible)S.globe.resumeAnimation();
+    else S.globe.pauseAnimation();
+    S.globe.controls().autoRotate=visible&&S.rotating&&S.mode==='globe';
+  }
+  document.addEventListener('visibilitychange',()=>setGlobeRendering(S.mode!=='city'));
   function resizeGlobe(){
     const stage=$('earth-stage');
-    if(S.globe)S.globe.width(stage.clientWidth).height(stage.clientHeight);
+    if(S.globe){
+      S.globe.renderer().setPixelRatio(globePixelRatio());
+      S.globe.width(stage.clientWidth).height(stage.clientHeight);
+    }
   }
   function nearest(lat,lng,twinsOnly=false){
     const R=Math.PI/180;
@@ -138,50 +182,38 @@
   function renderGlobeData(){
     if(!S.globe)return;
     const twins=S.cities.filter(d=>d.twin);
-    // Only three persistent labels; all twins retain clickable rings and
-    // every 3D city point retains its detailed hover tooltip.
-    const labeled=new Set(twins.filter(openable).sort((a,b)=>b.ghi_kwh_m2-a.ghi_kwh_m2).slice(0,3).map(d=>d.twin));
-    // Three-globe attaches a mutable __threeObj reference to input records.
-    // Separate per-layer copies preserve the canonical JSON and prevent old
-    // preview geometry from leaking into the real-world view.
+    // Only the two anchor twins need persistent labels. Static, clickable
+    // hairline rings identify all twins without continuous decorative animation.
+    const labeled=new Set(['nyc','tokyo'].filter(id=>twins.some(d=>d.twin===id&&openable(d))));
     const copies=rows=>rows.map(d=>({...d}));
-    S.globe.pointsData(copies(S.cities)).hexBinPointsData(copies(S.cities))
-      .ringsData(copies(twins)).htmlElementsData([...S.cities.map(d=>({...d,showLabel:labeled.has(d.twin)})),...twins.map(d=>({...d,base:true}))]);
-    const arcTwins=twins.filter(d=>labeled.has(d.twin));
-    S.globe.arcsData(arcTwins.length>1?arcTwins.map((d,i)=>({from:d,to:arcTwins[(i+1)%arcTwins.length]})):[]);
+    S.globe.pointsData(copies(S.cities)).htmlElementsData([
+      ...twins.filter(d=>labeled.has(d.twin)).map(d=>({...d,showLabel:true})),
+      ...twins.map(d=>({...d,base:true}))
+    ]);
     S.dataRendered=true;
   }
   function setupGlobe(){
     if(!window.Globe)throw new Error('Globe library is unavailable');
     const stage=$('earth-stage');
-    const globe=Globe({animateIn:false,rendererConfig:{antialias:true,alpha:true}})(stage)
+    softwareGlobe=usesSoftwareWebGL();
+    const globe=Globe({animateIn:false,rendererConfig:{antialias:!softwareGlobe,alpha:true}})(stage)
       .width(stage.clientWidth).height(stage.clientHeight)
       .backgroundColor('rgba(0,0,0,0)')
       .globeImageUrl('vendor/img/earth-blue-marble.jpg')
-      .bumpImageUrl('vendor/img/earth-topology.png')
-      .showAtmosphere(true).atmosphereColor('#f8c576').atmosphereAltitude(.17)
+      .showAtmosphere(true).atmosphereColor('#8392a5').atmosphereAltitude(.065)
       .pointLat('lat').pointLng('lon')
-      .pointAltitude(height).pointRadius(d=>d.twin ? .55 : .30)
-      .pointColor(d=>resourceColor(d.ghi_kwh_m2)).pointResolution(12)
-      .pointLabel(cityLabel).pointsTransitionDuration(600)
+      .pointAltitude(height).pointRadius(d=>d.twin ? .35 : .22)
+      .pointColor(d=>resourceColor(d.ghi_kwh_m2)).pointResolution(6)
+      .pointLabel(cityLabel).pointsTransitionDuration(0)
       .onPointClick(d=>selectCity(d))
-      .onPointHover(d=>{stage.style.cursor=d?'pointer':'grab';})
-      .hexBinPointLat('lat').hexBinPointLng('lon').hexBinResolution(3)
-      .hexBinPointWeight(d=>d.ghi_kwh_m2).hexAltitude(.0015).hexMargin(.02)
-      .hexTopColor(h=>resourceColor(h.sumWeight/h.points.length,.34))
-      .hexSideColor(h=>resourceColor(h.sumWeight/h.points.length,.16))
-      .hexLabel(h=>cityLabel(h.points[0])).onHexClick((h,e,coords)=>selectCity(coords?nearest(coords.lat,coords.lng)||h.points[0]:h.points[0]))
-      .ringLat('lat').ringLng('lon').ringColor(()=>t=>'rgba(255,207,128,'+((1-t)*.95)+')')
-      .ringAltitude(.008).ringMaxRadius(5).ringPropagationSpeed(2.3).ringRepeatPeriod(1050)
+      .onPointHover(d=>{stage.style.cursor=d?'pointer':'grab';queuePreload(d);})
       .htmlLat('lat').htmlLng('lon').htmlAltitude(d=>d.base ? .01 : height(d)+.003).htmlElement(marker)
-      .arcStartLat(d=>d.from.lat).arcStartLng(d=>d.from.lon).arcEndLat(d=>d.to.lat).arcEndLng(d=>d.to.lon)
-      .arcColor(()=>['#f5bf6a30','#ffdf8a70','#f5bf6a30']).arcAltitudeAutoScale(.25)
-      .arcDashLength(.22).arcDashGap(.9).arcDashAnimateTime(6500).arcsTransitionDuration(0)
       .onGlobeClick(({lat,lng})=>{const city=nearest(lat,lng,true)||nearest(lat,lng);if(city)selectCity(city);})
       .onGlobeReady(()=>{$('globe-loading').hidden=true;installLiveSun(globe);});
     S.globe=globe;
-    globe.renderer().setPixelRatio(Math.min(1.5,devicePixelRatio||1));
-    globe.controls().autoRotateSpeed=.24;
+    softwareGlobe=softwareRenderer(globe.renderer().getContext());
+    globe.renderer().setPixelRatio(globePixelRatio());
+    globe.controls().autoRotateSpeed=.10;
     globe.controls().enableDamping=true;
     globe.controls().minDistance=101;
     globe.controls().maxDistance=550;
@@ -189,16 +221,14 @@
     // More contrast than the stock even lighting, with a warm solar key light.
     const lights=globe.lights();
     for(const light of lights){
-      if(light.isAmbientLight){light.intensity=.85;light.color.set('#b9d1ff');}
-      if(light.isDirectionalLight){light.intensity=2.1;light.color.set('#fff0d3');light.position.set(-120,100,180);}
+      if(light.isAmbientLight){light.intensity=.95;light.color.set('#e0e5ef');}
+      if(light.isDirectionalLight){light.intensity=1.75;light.color.set('#fff7e9');light.position.set(-120,100,180);}
     }
     const mat=globe.globeMaterial();
-    mat.shininess=9;
-    mat.bumpScale=.16;
-    rotate();
-    // Globe.gl 2.33 has no onRingClick API. The ring layer can intercept
-    // its globe click handler, so resolve an otherwise-unhandled short tap
-    // to the nearest twin on the underlying sphere.
+    mat.shininess=3;
+    setGlobeRendering(true);rotate();
+    // A small projected column/ring can be hard to tap on touch devices.
+    // Resolve an otherwise-unhandled short tap to a nearby twin on the sphere.
     let down=null;
     stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};},{passive:true});
     stage.addEventListener('pointerup',e=>{
@@ -215,29 +245,24 @@
   }
   function renderList(){
     const query=$('globe-search').value.trim().toLocaleLowerCase();
-    const sorted=S.cities.slice().sort((a,b)=>b.ghi_kwh_m2-a.ghi_kwh_m2);
-    const filtered=sorted.map((d,index)=>({d,index})).filter(({d})=>(S.filter==='all'||!!d.twin)&&(!query||(d.name+' '+d.country).toLocaleLowerCase().includes(query)));
-    const rows=filtered.map(({d,index})=>{
+    const sorted=S.cities.filter(d=>d.twin && openable(d)).sort((a,b)=>a.name.localeCompare(b.name));
+    const filtered=sorted.filter(d=>!query||(d.name+' '+d.country).toLocaleLowerCase().includes(query));
+    const rows=filtered.map(d=>{
       const b=document.createElement('button');
       b.type='button';b.className='atlas-row'+(S.selected===d?' active':'');
       b.dataset.city=d.name;b.dataset.twin=d.twin||'';
       b.style.setProperty('--city-color',resourceColor(d.ghi_kwh_m2));
-      b.innerHTML='<span class="atlas-rank">'+String(index+1).padStart(2,'0')+'</span><span class="atlas-dot"></span><span class="atlas-city"><strong>'+esc(d.name)+(d.twin?'<span class="atlas-twin-pill">TWIN</span>':'')+'</strong><small>'+esc(d.country)+(d.twin&&!openable(d)?' · Publishing':'')+'</small></span><span class="atlas-val">'+fmt(d.ghi_kwh_m2)+'</span>';
+      b.innerHTML='<span class="atlas-dot"></span><span class="atlas-city"><strong>'+esc(d.name)+'</strong><small>'+esc(d.country)+'</small></span><span class="atlas-val">'+fmt(d.ghi_kwh_m2)+'</span>';
+      b.title='Explore '+d.name+' · '+fmt(d.ghi_kwh_m2)+' kWh/m²/yr';
       b.addEventListener('click',()=>selectCity(d));
+      preloadOnIntent(b,d);
       return b;
     });
     if(!rows.length){const empty=document.createElement('div');empty.className='atlas-empty';empty.textContent='No cities match your search.';rows.push(empty);}
     $('globe-city-list').replaceChildren(...rows);
-    $('globe-city-count').textContent=fmt(S.cities.length);
-    $('stat-cities').textContent=fmt(S.cities.length);
-    $('stat-city-label').textContent=S.real?'GLOBAL CITIES':'ILLUSTRATIVE CITIES';
-    $('stat-weather-label').textContent=S.real?'2025 WEATHER MODEL':'2025 MODEL TARGET';
-    const twins=S.cities.filter(d=>d.twin),live=twins.filter(d=>S.published.has(d.twin)).length;
-    $('stat-twins').textContent=fmt(twins.length);
-    $('stat-twin-label').textContent='TWIN LOCATIONS · '+live+' LIVE';
-    $('atlas-twins').textContent='Digital twins ('+twins.length+')';
-    $('atlas-source').textContent=S.real?'2025 annual irradiance · PV estimate per kWp':'Illustrative city preview · Awaiting world weather data';
-    $('globe-nyc-note').textContent=live?live+' LIVE DIGITAL TWIN'+(live===1?'':'S')+' · REAL ROOFTOP DATA':'ILLUSTRATIVE DIGITAL TWIN AVAILABLE';
+    const live=S.cities.filter(d=>S.published.has(d.twin)).length;
+    $('atlas-pill-label').textContent=(live||sorted.length)+' city twins';
+    $('globe-nyc-note').textContent=live&&S.real?live+' city twins · 2025 weather · 1.2 T shadow rays':'City preview · awaiting published data';
     $('globe-explore').querySelector('span').textContent='Explore '+featuredTwin().name;
   }
   function featuredTwin(){
@@ -246,34 +271,6 @@
   function applyManifest(rows,manifest) {
     const byCityName=new Map(manifest.map(c=>[c.name.split('·')[0].trim().toLowerCase(),c.id]));
     return rows.map(d=>({...d,twin:d.twin||byCityName.get(d.name.toLowerCase())||null}));
-  }
-  async function loadInsights(manifest) {
-    const version=++S.insightVersion;
-    const records=(await Promise.all(manifest.map(async c=>{
-      try {
-        const meta=await SolarTwin.getCityMeta(c.id);
-        const t=meta.totals;
-        if(!t||!Number.isFinite(t.annual_mwh)||t.annual_mwh<0)return null;
-        const ratio=Number.isFinite(t.naive_overestimate)?t.naive_overestimate:
-          t.annual_mwh>0&&Number.isFinite(t.unshaded_mwh)?t.unshaded_mwh/t.annual_mwh:null;
-        return {id:c.id,name:meta.name||c.name,annual:t.annual_mwh,homes:Number.isFinite(t.homes_powered)?t.homes_powered:null,ratio};
-      } catch(_){return null;}
-    }))).filter(Boolean);
-    if(version!==S.insightVersion)return;
-    const ranks=records.filter(r=>Number.isFinite(r.ratio)&&r.ratio>=1).sort((a,b)=>b.ratio-a.ratio).slice(0,3);
-    $('shading-ranks').replaceChildren(...(ranks.length?ranks.map(r=>{
-      const li=document.createElement('li'),b=document.createElement('button');
-      b.type='button';b.innerHTML='<span>'+esc(r.name)+'</span><strong>'+r.ratio.toFixed(2)+'×</strong>';
-      b.title='Naive tools overestimate modeled PV by '+r.ratio.toFixed(2)+'×';
-      b.addEventListener('click',()=>{const d=S.cities.find(d=>d.twin===r.id);if(d)selectCity(d);});
-      li.append(b);return li;
-    }):[Object.assign(document.createElement('li'),{textContent:'District comparisons not yet available.'})]));
-    $('shading-coverage').textContent=records.length+' of '+manifest.length+' published districts · naive / modeled PV';
-    $('stat-energy').textContent=records.length?fmt(records.reduce((n,r)=>n+r.annual,0)):'—';
-    const homes=records.filter(r=>r.homes!==null);
-    $('stat-homes').textContent=homes.length?fmt(homes.reduce((n,r)=>n+r.homes,0)):'—';
-    $('stat-energy').title='Sum of modeled rooftop PV across '+records.length+' published districts';
-    $('stat-homes').title='Sum of homes equivalents across '+homes.length+' published districts';
   }
   async function refresh(){
     if(S.refreshing)return;S.refreshing=true;
@@ -309,66 +306,91 @@
       const changed=JSON.stringify(next)!==JSON.stringify(S.cities)||JSON.stringify([...ids])!==JSON.stringify([...S.published])||real!==S.real;
       S.published=ids;S.real=real;
       if(changed){S.cities=next;S.selected=null;}
-      if(changed||!S.dataRendered)renderGlobeData();
-      renderList();
-      // Metadata only: no geometry, raster or splat downloads on the globe.
-      setTimeout(()=>loadInsights(S.manifest),0);
+      if(changed||!S.dataRendered){renderGlobeData();renderList();}
     }finally{S.refreshing=false;}
   }
   function showInfo(d,message){
-    S.selected=d;renderList();
+    S.selected=d;renderList();setSheet(false);
     $('globe-info').innerHTML='<button type="button" class="icon-button" id="globe-info-close" aria-label="Close city information"><svg class="icon"><use href="#i-close"/></svg></button><div class="info-eyebrow">'+(d.twin?'DIGITAL TWIN':'SOLAR RESOURCE')+'</div><h3>'+esc(d.name)+'</h3><p>'+esc(d.country)+'</p><div class="info-metrics"><div><strong>'+fmt(d.ghi_kwh_m2)+'</strong><span>kWh/m² / year · GHI</span></div><div><strong>'+fmt(d.pv_kwh_kwp)+'</strong><span>kWh/kWp · PV estimate</span></div></div><p>'+esc(message||'Digital twin: coming soon')+(S.real?'':' · Illustrative preview')+'</p>';
     $('globe-info').hidden=false;
-    $('globe-info-close').addEventListener('click',()=>{$('globe-info').hidden=true;S.selected=null;renderList();rotate(true);});
+    $('globe-info-close').addEventListener('click',()=>{$('globe-info').hidden=true;S.selected=null;renderList();rotate(!!motionDuration(1));});
   }
   function selectCity(d){
     if(S.mode!=='globe')return;
     ++S.selectionSerial;
+    stopStory();
     d=canonical(d);
     if(openable(d)){flyToTwin(d);return;}
     if(d.twin)refresh().then(()=>{if(S.mode==='globe'&&S.selected===d&&openable(d))flyToTwin(d);});
     rotate(false);
-    S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:1.05},1000);
+    S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:1.05},motionDuration(1000));
     showInfo(d,d.twin?'Digital twin: data publishing · coming soon':'Digital twin: coming soon');
   }
-  async function flyToTwin(d,story=false){
+  async function flyToTwin(d,beat=2){
     if(S.mode!=='globe')return false;
     const token=++S.flight;
-    S.mode='flight';S.globe?.resumeAnimation();if(S.globe)S.globe.controls().autoRotate=false;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    S.mode='flight';clearTimeout(hoverTimer);hoverTwin=null;
+    setSheet(false);setNavigation(1);setGlobeRendering(true);
+    if(S.globe){S.globe.controls().autoRotate=false;S.globe.controls().enabled=false;}
     $('globe-info').hidden=true;$('globe-view').classList.add('flying');
     $('globe-flight-city').textContent=d.name;
-    $('globe-flight-status').textContent='Descending to the district…';
+    $('globe-flight-status').textContent='Opening city twin…';
     $('globe-flight').hidden=true;
-    const time=matchMedia('(prefers-reduced-motion: reduce)').matches?100:1850;
-    S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:.05},time);
-    // Let the descent animate before WebGL city initialization competes for CPU.
-    await delay(time*.75);
+    // Fetch and parse assets during one eased camera descent. Start the
+    // city renderer near the end, then crossfade directly into its first
+    // rendered frame. No opaque intermediate splash on a warm flight.
+    SolarTwin.prepareTwin(d.twin);
+    const time=reduced?0:1250;
+    S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:.055},time);
+    const motion=delay(time+60).then(()=>{if(token===S.flight&&S.mode==='flight')setGlobeRendering(false);});
+    await delay(time*.68);
     if(token!==S.flight)return false;
-    $('globe-flight').hidden=false;
+    SolarTwin.setBeat(beat);
+    const loadingTimer=setTimeout(()=>{if(token===S.flight&&S.mode==='flight')$('globe-flight').hidden=false;},850);
     let ok=false;
     try{ok=await SolarTwin.openTwin(d.twin,message=>{$('globe-flight-status').textContent=message;});}catch(_){}
+    clearTimeout(loadingTimer);
+    await motion;
     if(token!==S.flight)return false;
     if(!ok){
-      S.mode='globe';$('globe-view').classList.remove('flying');$('globe-flight').hidden=true;
-      S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:1.05},700);
-      showInfo(d,'Digital twin: rooftop files are not ready yet.');
+      SolarTwin.leaveCity();
+      S.mode='globe';setNavigation(1);$('globe-view').classList.remove('flying');$('globe-flight').hidden=true;
+      if(S.globe)S.globe.controls().enabled=true;
+      S.globe?.pointOfView({lat:d.lat,lng:d.lon,altitude:1.05},reduced?0:700);
+      setGlobeRendering(true);rotate(false);
+      showInfo(d,'City twin files are not ready yet.');
       return false;
     }
-    await delay(time*.25);
-    if(token!==S.flight)return false;
+    // Freeze the final globe frame underneath the city opacity transition.
+    // Both views never run continuously once one is active.
+    setGlobeRendering(false);
+    $('globe-flight').hidden=true;
     S.mode='city';
     $('app').inert=false;$('app').removeAttribute('aria-hidden');
     $('globe-view').inert=true;$('globe-view').setAttribute('aria-hidden','true');
+    setNavigation(beat);
     document.body.classList.remove('globe-active');
-    SolarTwin.resizeCity();
-    await delay(720);
+    await delay(reduced?0:420);
     if(token!==S.flight)return false;
-    S.globe?.pauseAnimation();$('globe-flight').hidden=true;
     $('globe-view').classList.remove('flying');
-    if(story)SolarTwin.startStory();
     return true;
   }
-  function backToGlobe(){
+  function setNavigation(beat){
+    S.beat=beat;
+    for(const b of document.querySelectorAll('[data-step]')){
+      if(Number(b.dataset.step)===beat)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+      b.disabled=S.mode==='flight'&&Number(b.dataset.step)!==1;
+    }
+  }
+  function setSheet(expanded){
+    $('atlas-sheet-toggle').setAttribute('aria-expanded',String(expanded));
+    $('atlas-sheet-content').hidden=!expanded;
+    $('globe-view').classList.toggle('atlas-expanded',expanded);
+    if(expanded)$('globe-info').hidden=true;
+  }
+  function backToGlobe(cancelStory=true){
+    if(cancelStory)stopStory();
     if(S.mode==='globe')return;
     ++S.flight;S.mode='globe';
     SolarTwin.leaveCity();
@@ -376,54 +398,81 @@
     $('globe-view').inert=false;$('globe-view').removeAttribute('aria-hidden');
     $('globe-flight').hidden=true;$('globe-view').classList.remove('flying');
     document.body.classList.add('globe-active');
-    S.globe?.resumeAnimation();resizeGlobe();
-    S.globe?.pointOfView(homeView(),1000);
-    rotate(true);
+    setNavigation(1);setSheet(false);
+    $('globe-search').value='';renderList();
+    if(S.globe)S.globe.controls().enabled=true;
+    setGlobeRendering(true);resizeGlobe();
+    S.globe?.pointOfView(homeView(),matchMedia('(prefers-reduced-motion: reduce)').matches?0:1000);
+    rotate(!!motionDuration(1));
     refresh();
   }
+  async function goToBeat(beat){
+    stopStory();
+    if(beat===1){backToGlobe(false);return;}
+    if(S.mode==='city'){SolarTwin.setBeat(beat);setNavigation(beat);}
+    else if(S.mode==='globe')await flyToTwin(featuredTwin(),beat);
+  }
+  function updateStoryButton(){
+    const b=$('story-btn');
+    b.classList.toggle('active',S.story);
+    b.setAttribute('aria-pressed',String(S.story));
+    b.innerHTML='<svg class="icon"><use href="#i-'+(S.story?'pause':'play')+'"/></svg><span>'+(S.story?'End story':'Story mode')+'</span>';
+  }
+  function stopStory(pausePlayback=true){
+    if(!S.story)return;
+    S.story=false;++S.storyToken;updateStoryButton();
+    if(pausePlayback)SolarTwin.pauseSun(false);
+  }
   async function startStory(){
+    if(S.story){stopStory();return;}
     if(S.mode==='flight')return;
-    if(S.mode==='city'){backToGlobe();await delay(900);}
-    if(S.mode!=='globe')return;
-    const d=featuredTwin();
-    flyToTwin(d,true);
+    S.story=true;const token=++S.storyToken;
+    updateStoryButton();
+    if(S.mode==='city')backToGlobe(false);
+    await delay(3600);
+    if(!S.story||token!==S.storyToken)return;
+    const ok=await flyToTwin(featuredTwin(),2);
+    if(!S.story||token!==S.storyToken)return;
+    if(!ok){stopStory();return;}
+    await delay(2400);
+    if(!S.story||token!==S.storyToken)return;
+    SolarTwin.startSun(true,9500);
+    await delay(10500);
+    if(!S.story||token!==S.storyToken)return;
+    SolarTwin.setBeat(3);setNavigation(3);
+    await delay(5000);
+    if(S.story&&token===S.storyToken)stopStory();
   }
   function init(){
-    const mobile=matchMedia('(max-width:820px)');
     const sheet=$('atlas-sheet-toggle');
-    function setSheet(expanded){
-      sheet.setAttribute('aria-expanded',String(expanded));
-      $('globe-view').classList.toggle('atlas-expanded',expanded);
-    }
-    setSheet(!mobile.matches);
-    mobile.addEventListener('change',()=>setSheet(!mobile.matches));
+    setSheet(false);
     sheet.addEventListener('click',()=>setSheet(sheet.getAttribute('aria-expanded')!=='true'));
     renderList();
     try{setupGlobe();}
     catch(error){$('globe-loading').innerHTML='<span>3D globe unavailable · select a city from the atlas</span>';}
-    refresh();setInterval(()=>{if(S.mode==='globe')refresh();},25000);
+    refresh();setInterval(()=>{if(S.mode==='globe'&&!document.hidden)refresh();},25000);
     $('globe-search').addEventListener('input',renderList);
-    for(const filter of ['all','twins'])$('atlas-'+filter).addEventListener('click',()=>{
-      S.filter=filter;
-      for(const f of ['all','twins']){$('atlas-'+f).classList.toggle('selected',f===filter);$('atlas-'+f).setAttribute('aria-pressed',String(f===filter));}
-      renderList();
-    });
-    $('globe-explore').addEventListener('click',()=>flyToTwin(featuredTwin()));
-    $('globe-story').addEventListener('click',startStory);
-    $('globe-back').addEventListener('click',backToGlobe);
+    $('globe-explore').addEventListener('click',()=>{stopStory();flyToTwin(featuredTwin());});
+    $('globe-explore').addEventListener('pointerenter',()=>queuePreload(featuredTwin()));
+    $('globe-explore').addEventListener('pointerleave',()=>queuePreload(null));
+    $('globe-explore').addEventListener('focus',()=>queuePreload(featuredTwin()));
+    $('globe-explore').addEventListener('blur',()=>queuePreload(null));
+    $('story-btn').addEventListener('click',startStory);
+    for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>goToBeat(Number(b.dataset.step)));
+    $('city-next').addEventListener('click',()=>goToBeat(3));
     $('globe-rotate').addEventListener('click',()=>rotate(!S.rotating));
-    $('globe-reset').addEventListener('click',()=>{S.globe?.pointOfView(homeView(),900);$('globe-info').hidden=true;S.selected=null;renderList();rotate(true);});
+    $('globe-reset').addEventListener('click',()=>{S.globe?.pointOfView(homeView(),motionDuration(900));$('globe-info').hidden=true;S.selected=null;renderList();rotate(!!motionDuration(1));});
     for(const [id,mult] of [['globe-plus',.75],['globe-minus',1.33]])$(id).addEventListener('click',()=>{
       if(!S.globe)return;
       const v=S.globe.pointOfView();
-      S.globe.pointOfView({...v,altitude:clamp(v.altitude*mult,.2,4.2)},350);
+      S.globe.pointOfView({...v,altitude:clamp(v.altitude*mult,.2,4.2)},motionDuration(350));
     });
     document.addEventListener('keydown',e=>{
       if(e.key.toLowerCase()==='g'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!e.target.isContentEditable)backToGlobe();
     });
     if(new URLSearchParams(location.search).get('view')==='city')flyToTwin(nycFallback);
   }
-  window.SolarGlobe=Object.freeze({startStory,backToGlobe,
+  window.SolarGlobe=Object.freeze({startStory,stopStory,backToGlobe,
     // Read-only projection for browser verification of the actual 3D canvas.
     pointScreen:(name,fraction=.5,latOffset=0,lonOffset=0)=>{
       const d=S.cities.find(c=>c.name===name);
@@ -432,6 +481,6 @@
       const rect=$('earth-stage').getBoundingClientRect();
       return {x:rect.left+p.x,y:rect.top+p.y};
     },
-    snapshot:()=>({mode:S.mode,ready:!!S.globe&&$('globe-loading').hidden,cities:S.cities.length,real:S.real,published:[...S.published],rings:S.globe?.ringsData().length||0,labels:S.globe?.htmlElementsData().filter(d=>d.showLabel).length||0,rotating:S.rotating,view:S.globe?.pointOfView()})});
+    snapshot:()=>({mode:S.mode,beat:S.beat,story:S.story,ready:!!S.globe&&$('globe-loading').hidden,cities:S.cities.length,real:S.real,published:[...S.published],rings:S.globe?.htmlElementsData().filter(d=>d.base).length||0,rendering:S.rendering,pixelRatio:globePixelRatio(),frames:S.globe?.renderer().info.render.frame??0,labels:S.globe?.htmlElementsData().filter(d=>d.showLabel).length||0,rotating:S.rotating,view:S.globe?.pointOfView()})});
   init();
 })();

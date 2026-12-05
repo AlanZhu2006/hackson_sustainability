@@ -28,22 +28,23 @@ with sync_playwright() as pw:
     page.wait_for_function('window.SolarGlobe?.snapshot().ready',timeout=90000)
     page.wait_for_function("!document.getElementById('globe-sun-label').hidden",timeout=30000)
     page.wait_for_timeout(3000)
-    values=page.locator('.atlas-val').all_text_contents()
-    values=[int(v.replace(',','')) for v in values]
-    assert values==sorted(values,reverse=True),values
+    assert page.locator('#atlas-sheet-toggle').get_attribute('aria-expanded')=='false'
+    assert not page.locator('#atlas-sheet-content').is_visible()
+    assert page.locator('#globe-back').get_attribute('aria-current')=='step'
+    assert page.locator('#shading-check, .globe-stats').count()==0
     print('GLOBE',page.evaluate('SolarGlobe.snapshot()'),flush=True)
     page.screenshot(path=args.prefix+'-globe.png',timeout=60000)
     if args.navigation:
         page.locator('#globe-rotate').click()
         before=page.evaluate('SolarGlobe.snapshot().view')
-        page.mouse.move(args.width*.51,args.height*.45)
+        page.mouse.move(args.width*.65,args.height*.45)
         page.mouse.down()
-        page.mouse.move(args.width*.61,args.height*.48,steps=8)
+        page.mouse.move(args.width*.75,args.height*.48,steps=8)
         page.mouse.up()
         page.wait_for_timeout(1500)
         after=page.evaluate('SolarGlobe.snapshot().view')
         assert abs(after['lng']-before['lng'])+abs(after['lat']-before['lat'])>2,(before,after)
-        page.mouse.move(args.width*.51,args.height*.45)
+        page.mouse.move(args.width*.65,args.height*.45)
         page.mouse.wheel(0,-260)
         page.wait_for_timeout(1200)
         zoomed=page.evaluate('SolarGlobe.snapshot().view')
@@ -51,21 +52,19 @@ with sync_playwright() as pw:
         print('DRAG + ZOOM PASS',flush=True)
         page.locator('#globe-reset').click()
         page.wait_for_timeout(1400)
-    # Cairo may now be a published twin. Pick a non-twin from the live atlas.
-    non_twin=page.locator('#globe-city-list .atlas-row[data-twin=""]').first.get_attribute('data-city')
-    page.locator('#globe-search').fill(non_twin)
-    assert page.locator(f'#globe-city-list .atlas-row[data-city="{non_twin}"]').count()==1
-    page.locator(f'#globe-city-list .atlas-row[data-city="{non_twin}"]').click()
-    assert page.locator('#globe-info').is_visible()
-    assert 'coming soon' in page.locator('#globe-info').inner_text()
-    page.locator('#globe-info-close').click()
+    page.locator('#atlas-sheet-toggle').click()
+    published=page.evaluate('SolarGlobe.snapshot().published')
+    assert set(published).issubset(page.locator('.atlas-row').evaluate_all('rows=>rows.map(r=>r.dataset.twin)'))
+    page.locator('#globe-search').fill('not-a-city')
+    assert page.locator('.atlas-empty').is_visible()
     page.locator('#globe-search').fill('New York')
-    assert page.locator('#globe-city-list .atlas-row').count()>=1
+    assert page.locator('#globe-city-list .atlas-row').count()==1
     if args.picking:
         page.locator('#globe-reset').click()
         page.locator('#globe-rotate').click()
         page.wait_for_function("Math.abs(SolarGlobe.snapshot().view.altitude-1.64)<.01 && Math.abs(SolarGlobe.snapshot().view.lng+51)<1",timeout=30000)
-        expected=page.locator('#globe-city-list .atlas-row[data-twin="nyc"] .atlas-val').inner_text()
+        expected=page.locator('#globe-city-list .atlas-row[data-twin="nyc"] .atlas-val').text_content()
+        page.locator('#atlas-sheet-toggle').click()
         tip=''
         for frac in [.85,.65,.5,.3,.15]:
             pos=page.evaluate("f=>SolarGlobe.pointScreen('New York', f)",frac)
@@ -105,8 +104,8 @@ with sync_playwright() as pw:
         page.locator('#globe-back').click()
         page.wait_for_function('SolarGlobe.snapshot().mode==="globe"')
         page.wait_for_timeout(1000)
+    page.locator('#atlas-sheet-toggle').click()
     page.locator('#globe-search').fill('')
-    page.locator('#atlas-twins').click()
     assert page.locator('#globe-city-list .atlas-row').count()>=1
     if args.fixture or args.all_twins:
         candidates=page.evaluate('SolarGlobe.snapshot().published')
@@ -122,11 +121,14 @@ with sync_playwright() as pw:
             page.locator('#globe-back').click()
             page.wait_for_function('SolarGlobe.snapshot().mode==="globe"')
             page.wait_for_timeout(1000)
+            page.locator('#atlas-sheet-toggle').click()
     if args.story:
-        page.locator('#globe-story').click()
+        page.locator('#story-btn').click()
+        assert page.evaluate('SolarGlobe.snapshot().beat')==1
         page.wait_for_function('SolarGlobe.snapshot().mode==="city" && SolarTwin.snapshot().story',timeout=90000)
         page.wait_for_function('!SolarTwin.snapshot().story',timeout=60000)
-        print('STORY COMPLETE',flush=True)
+        assert page.evaluate('SolarGlobe.snapshot().beat')==3
+        print('STORY COMPLETE 1 → 2 → 3',flush=True)
     print('ERRORS',errors,flush=True)
     print('WARNINGS',warnings[:10],flush=True)
     print('FAILED REQUESTS',failed[:10],flush=True)

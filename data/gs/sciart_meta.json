@@ -1,0 +1,18 @@
+{
+ "scene": "UrbanScene3D Sci-Art (CityGaussian V1 checkpoint, TeslaYang123/CityGaussian)",
+ "n_gaussians_raw": 3798926,
+ "n_gaussians": 1400000,
+ "lat": 22.535,
+ "lon": 113.935,
+ "sun_bins": 429,
+ "dni_kwh_m2": 1461,
+ "dhi_kwh_m2": 689,
+ "unshaded_horizontal_kwh_m2": 1659,
+ "mean_rel_upfacing": 0.731,
+ "frac_upfacing_shaded_gt30": 0.382,
+ "voxel": 1.5,
+ "scale_norm": 0.48858385484312916,
+ "note": "north direction of the reconstruction is assumed (scene axes not georeferenced)",
+ "runtime_s": 34.6,
+ "device": "cuda"
+}

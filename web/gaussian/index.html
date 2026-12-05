@@ -3,84 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080b16">
-  <meta name="description" content="Explore a city's rooftop solar potential as an immersive Gaussian-style radiance cloud.">
-  <title>Gaussian Twin · SolarTwin</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='23' fill='%230d1020'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23f8db48'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23e59477' stroke-width='2' stroke-dasharray='3 8'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#07080b">
+  <title>Real 3D capture · Sci-Art campus | SolarTwin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","@mkkellogg/gaussian-splats-3d":"./vendor/gaussian-splats-3d.module.js"}}
+  </script>
 </head>
-<body>
-  <main class="viewer" aria-label="Gaussian Twin interactive city viewer">
-    <div id="scene" class="scene" aria-label="Interactive three-dimensional city point cloud"></div>
-    <div class="scene-vignette" aria-hidden="true"></div>
-    <div class="hud">
-      <header class="hero">
-        <div class="hero-left">
-          <a class="back-link" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Back to SolarTwin</a>
-          <div class="eyebrow"><span class="sun-mark" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="8"/><path d="M18 2v5m0 22v5M2 18h5m22 0h5M6.7 6.7l3.6 3.6m15.4 15.4 3.6 3.6M6.7 29.3l3.6-3.6m15.4-15.4 3.6-3.6"/></svg></span> SOLARTWIN <span class="eyebrow-rule"></span> EXPERIMENTAL VISUALIZATION</div>
-          <h1>Gaussian Twin <span class="title-dot">·</span> <span id="city-name">New York City</span></h1>
-          <p class="hero-caption"><span id="splat-count">Loading point cloud…</span><span class="caption-dot" aria-hidden="true">·</span><span id="render-caption">each colored by ray-traced annual sunlight</span></p>
-        </div>
-        <div class="hero-right">
-          <div class="top-meta">
-            <label class="city-select-wrap" id="city-select-wrap" hidden><span class="sr-only">Select city</span><select id="city-select" aria-label="Select city"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
-            <div id="source-badge" class="status-chip loading" aria-live="polite"><span class="status-dot"></span><span id="source-label">LOADING MODEL</span></div>
-          </div>
-          <div class="segmented glass" role="group" aria-label="Visualization mode">
-            <button id="solar-mode" class="mode-button active" aria-pressed="true" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg> Solar view</button>
-            <button id="height-mode" class="mode-button" aria-pressed="false" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17V9h6v8m0 0V4h6v13M9 12h.01M15 8h.01m0 4h.01"/></svg> Height view</button>
-          </div>
-        </div>
-      </header>
-      <aside class="insight glass" aria-label="Annual solar potential">
-        <div class="panel-overline"><span class="micro-dot"></span> SOLAR INTELLIGENCE <span class="panel-index">01 / 03</span></div>
-        <div class="kpi-primary">
-          <p class="kpi-label">Annual rooftop potential</p>
-          <div class="kpi-number primary"><span id="energy-value">—</span><span id="energy-unit" class="kpi-unit">MWh</span></div>
-          <div class="kpi-subtitle">Estimated electricity per year</div>
-          <div class="energy-accent" aria-hidden="true"></div>
-        </div>
-        <div class="kpi-secondary">
-          <div class="kpi-row"><div class="kpi-icon home-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></div><div><div class="kpi-number small"><span id="homes-value">—</span></div><p class="kpi-label">Homes powered</p></div></div>
-          <div class="kpi-row"><div class="kpi-icon leaf-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4c-1 9-3 14-10 14a6 6 0 0 1-6-6C4 5 14 7 20 4Z"/><path d="M3 21c3-5 7-9 13-12"/></svg></div><div><div class="kpi-number small"><span id="co2-value">—</span><span class="small-unit"> t</span></div><p class="kpi-label">CO₂ avoided / year</p></div></div>
-        </div>
-        <div class="model-facts">
-          <div><span class="fact-label">PV capacity</span><strong id="capacity-value">—</strong></div>
-          <div><span class="fact-label">Avg. shade loss</span><strong id="shade-value">—</strong></div>
-        </div>
-        <div class="preview-alert" id="preview-alert" hidden><span class="micro-dot"></span><span>Illustrative city. Awaiting published ray-traced data.</span><button id="retry-model" type="button" title="Check for live city data">Retry</button></div>
-      </aside>
-      <div class="side-label" aria-hidden="true"><span></span> URBAN RADIANCE CLOUD</div>
-      <section class="bottom-dock" aria-label="Rendering controls and legend">
-        <div class="filter-panel glass">
-          <div class="panel-overline"><span class="micro-dot filter-dot"></span> EXPLORE <span class="panel-index">02 / 03</span></div>
-          <div class="threshold-label"><label for="shade-threshold">Shade threshold</label><output id="threshold-value" for="shade-threshold">0%</output></div>
-          <input id="shade-threshold" type="range" min="0" max="1.2" step="0.01" value="0" aria-describedby="threshold-hint" aria-label="Minimum rooftop irradiance fraction">
-          <div class="range-labels"><span>All rooftops</span><span>Brightest</span></div>
-          <p id="threshold-hint" class="filter-hint">Dim rooftops below this fraction of unshaded sunlight.</p>
-        </div>
-        <div class="camera-panel">
-          <div class="camera-buttons glass" role="group" aria-label="Camera controls">
-            <button id="orbit-toggle" class="icon-button" type="button" aria-label="Pause cinematic orbit" aria-pressed="true" title="Pause cinematic orbit"><svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg></button>
-            <span class="camera-divider" aria-hidden="true"></span>
-            <button id="reset-camera" class="icon-button" type="button" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-11v5h-5"/></svg></button>
-          </div>
-          <div class="camera-caption">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM</div>
-        </div>
-        <section class="legend glass" aria-label="Color scale">
-          <div class="panel-overline"><span class="micro-dot legend-dot"></span> <span id="legend-heading">ANNUAL IRRADIANCE</span><span class="panel-index">03 / 03</span></div>
-          <div class="legend-title"><span id="legend-title">Rooftop sunlight</span><span id="legend-unit">kWh/m²/yr</span></div>
-          <div id="color-ramp" class="color-ramp" aria-hidden="true"></div>
-          <div class="legend-ticks" id="legend-ticks"><span>0</span><span>—</span><span>—</span><span>—</span><span>—</span></div>
-          <div class="legend-caption"><span id="legend-low">SHADED</span><span id="legend-high">HIGHEST IRRADIANCE</span></div>
-          <div class="ground-label"><span class="ground-dot"></span><span>Ground</span><span class="facade-dot"></span><span title="Neutral geometric hints derived from rooftop boundaries, not simulated solar values">Facade hints</span><span class="legend-separator"></span><span id="resolution-text">— m per splat</span></div>
-        </section>
-      </section>
-      <footer class="footer"><span><span class="footer-diamond"></span> GEOMETRY IN METRES <span class="footer-sep">/</span> <span id="engine-text">GAUSSIAN-STYLE POINT RENDERING</span></span><span id="footer-status">INITIALIZING <span class="footer-sep">·</span> WEBGL</span></footer>
+<body data-view="photo" data-state="loading" data-rendering="relit" data-live-pending="false">
+  <main id="viewer" aria-label="Interactive 3D Gaussian splat reconstruction"></main>
+  <aside class="panel glass" aria-label="Sci-Art capture controls">
+    <header>
+      <a class="back" href="../index.html">← SolarTwin</a>
+      <p class="eyebrow">3D capture <span> / </span> Sci-Art</p>
+      <h1>Real 3D capture · Sci-Art campus</h1>
+      <p id="subtitle">CityGaussian reconstruction from aerial photos — sunlight ray-traced through the reconstructed geometry, trees included</p>
+    </header>
+    <div class="segmented modes" role="group" aria-label="Display mode">
+      <button id="photo" type="button" aria-pressed="true" disabled>Photo</button>
+      <button id="solar" type="button" aria-pressed="false" disabled>Annual sunlight</button>
+      <button id="live" type="button" aria-pressed="false" disabled>Live sun</button>
     </div>
-    <div class="loading-screen" id="loading-screen" role="status"><div class="loading-card"><div class="loading-orb"><span></span><span></span><span></span></div><div class="loading-title">Reconstructing the city</div><div id="loading-detail" class="loading-detail">Reading the radiance cloud…</div></div></div>
-    <div class="error-screen" id="error-screen" hidden role="alert"><div class="glass error-card"><h2>Viewer unavailable</h2><p id="error-message">The city could not be rendered.</p><button id="try-again" type="button">Try again</button></div></div>
-  </main>
-  <script type="module" src="app.js"></script>
+    <section id="loading" class="loading" role="status" aria-live="polite">
+      <div class="loading-heading"><strong id="loading-label">Loading photo reconstruction</strong><span id="loading-value">0%</span></div>
+      <progress id="loading-progress" max="100" value="0" aria-label="Loading progress"></progress>
+      <p id="loading-detail">Downloading the captured campus…</p>
+      <button id="retry" class="text-button" type="button" hidden>Try again</button>
+    </section>
+    <section id="live-controls" class="live-controls" hidden aria-label="Relight by time of day">
+      <div class="section-label">Relight by time of day</div>
+      <div class="segmented seasons" role="group" aria-label="Season">
+        <button id="day-0" type="button" aria-pressed="true">Jun 21</button>
+        <button id="day-1" type="button" aria-pressed="false">Mar 20</button>
+        <button id="day-2" type="button" aria-pressed="false">Dec 21</button>
+      </div>
+      <div class="time-row">
+        <div><label class="section-label" for="hour">Local time</label><output id="hour-value" for="hour">16:00</output></div>
+        <button id="play" type="button" class="play" aria-pressed="false" aria-label="Play time of day"><span aria-hidden="true">▶</span> Play</button>
+      </div>
+      <input id="hour" type="range" min="5" max="20" step="1" value="16" aria-label="Hour of day">
+      <div class="time-ticks"><span>05:00</span><span>12:00</span><span>20:00</span></div>
+      <div class="segmented rendering" role="group" aria-label="Live sun rendering">
+        <button id="relit" type="button" aria-pressed="true" title="Photo RGB × (0.35 + 0.65 × E / hourly maximum E)">Relit photo</button>
+        <button id="energy" type="button" aria-pressed="false" title="Instantaneous solar energy flux on each Gaussian (W/m²)">Energy</button>
+      </div>
+      <p id="live-readout" class="readout" aria-live="polite"></p>
+      <p class="method-note">2025 month-hour means · UTC+8 · north assumed</p>
+    </section>
+    <section id="legend" class="legend" hidden aria-label="Data color scale">
+      <h2 id="legend-label">% of open-sky sunlight</h2>
+      <div class="ramp" aria-hidden="true"></div>
+      <div id="legend-ticks" class="ticks" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </section>
+    <footer>
+      <div class="controls">
+        <span class="hint">Drag to orbit · Scroll to zoom</span>
+        <button id="orbit" class="text-button" type="button" aria-pressed="true" disabled>Pause orbit</button>
+      </div>
+      <p class="note">Next step for SolarTwin: replace OpenStreetMap boxes with photoreal reconstructions.</p>
+      <p class="credit">Gaussian checkpoint: CityGaussian (Liu et al., ECCV 2024) · UrbanScene3D</p>
+    </footer>
+  </aside>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

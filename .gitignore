@@ -7,3 +7,6 @@ web/tests/*.log
 .d2/
 engine/cache/
 engine/retry_fetch.log
+video/
+design/
+*.mp4

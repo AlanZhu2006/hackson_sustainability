@@ -41,9 +41,17 @@ with sync_playwright() as p:
     state=page.evaluate("SolarTwin.snapshot()")
     assert state["hasMap"] and state["hasOverlay"] and not page.locator("#map-error").is_visible(), state
     assert state["buildings"]>0 and state["spent"]<=state["budget"]+0.01, state
-    assert page.locator("#monthly-chart .bar").count()==12
+    assert page.locator("#monthly-chart, #heatmap-toggle, #raster-view").count()==0
+    assert page.locator("#shadow-panel").is_visible()
+    assert not page.locator("#plan-panel").is_visible()
+    totals=state["totals"]
+    assert abs(float(page.locator("#unshaded-value").inner_text().replace(",","")) - totals["unshaded_mwh"]/1000)<.051
+    assert abs(float(page.locator("#energy-value").inner_text().replace(",","")) - totals["annual_mwh"]/1000)<.051
+    loss=round(100*(1-totals["annual_mwh"]/totals["unshaded_mwh"]))
+    assert f"cut {loss}%" in page.locator("#shadow-caption").inner_text()
+
     if args.fixture:
-        assert not state["mock"] and state["buildings"]==30 and state["parts"]==31 and state["raster"],state
+        assert not state["mock"] and state["buildings"]==30 and state["parts"]==31,state
     elif not state["mock"]:
         meta_path=Path("../data")/(state["city"]+"_meta.json")
         geo_path=Path("../data")/(state["city"]+"_buildings.geojson")
@@ -66,59 +74,63 @@ with sync_playwright() as p:
         assert "Annual energy" in page.locator("#tooltip").inner_text()
         page.mouse.click(x,y)
         page.wait_for_timeout(500)
-        assert page.locator("#detail-card").is_visible(),"Click on 3D building did not open inspector"
-        print("CANVAS PICKING",page.locator("#detail-title").inner_text(),flush=True)
-        page.locator("#close-detail").click()
+        assert page.evaluate("SolarTwin.snapshot().focused") is not None,"Click on 3D building did not focus roof"
+        print("CANVAS PICKING",page.evaluate("SolarTwin.snapshot().focused"),flush=True)
+        page.keyboard.press("Escape")
         page.mouse.move(15,80)
     if not args.quick:
+        # The plan is a separate beat with 3 metrics and a collapsed shortlist.
+        page.locator("#city-next").click()
+        assert page.locator("#plan-panel").is_visible() and not page.locator(".solar-dock").is_visible()
+        assert page.locator(".plan-metrics > div").count()==3
+        assert page.locator("#rank-toggle").get_attribute("aria-expanded")=="false"
         # Test selection invariants and the full planning slider.
         page.locator("#budget").evaluate("(el)=>{el.value=0;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-        page.wait_for_timeout(600)
+        page.wait_for_function("SolarTwin.snapshot().budget===0 && SolarTwin.snapshot().selected===0",timeout=15000)
         zero=page.evaluate("SolarTwin.snapshot()")
         assert zero["selected"]==0 and zero["spent"]==0, zero
         page.locator("#budget").evaluate("(el)=>{el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))}")
-        page.wait_for_timeout(1000)
+        page.wait_for_function("SolarTwin.snapshot().budget===Number(document.querySelector('#budget').max) && SolarTwin.snapshot().selected>0",timeout=20000)
         full=page.evaluate("SolarTwin.snapshot()")
         assert full["selected"]>0 and full["spent"]<=full["budget"]+0.01, full
         print("BUDGET",zero["selected"],full["selected"],"full spent",full["spent"],flush=True)
         page.locator("#budget").evaluate("(el)=>{el.value=el.max*0.055;el.dispatchEvent(new Event('input',{bubbles:true}))}")
+        page.locator("#step-shadows").click()
+        assert not page.locator("#plan-panel").is_visible()
         # Date and time inputs must change solar geometry; keyboard plays/pauses.
         page.locator("#day-slider").evaluate("(el)=>{el.value=355;el.dispatchEvent(new Event('input',{bubbles:true}))}")
         page.locator("#time-slider").evaluate("(el)=>{el.value=720;el.dispatchEvent(new Event('input',{bubbles:true}))}")
         after=page.evaluate("SolarTwin.snapshot()")
         assert after["day"]==355 and after["minute"]==720 and after["sun"]!=state["sun"]
         page.locator("#play-btn").click()
-        page.wait_for_timeout(1200)
+        page.wait_for_function("(minute)=>SolarTwin.snapshot().playing && SolarTwin.snapshot().minute!==minute",arg=after["minute"],timeout=10000)
         play=page.evaluate("SolarTwin.snapshot()")
         assert play["playing"] and play["minute"]!=after["minute"]
         page.evaluate("document.activeElement.blur()")
         page.keyboard.press("Space")
         page.wait_for_function("!SolarTwin.snapshot().playing",timeout=10000)
         print("SUN",after["sun"],"animated minute",play["minute"],flush=True)
-        if page.locator("#heatmap-toggle").is_enabled():
-            page.locator("#heatmap-toggle").uncheck()
-            page.locator("#heatmap-toggle").check()
-            page.locator("#raster-view").click()
-            page.wait_for_function("SolarTwin.snapshot().rasterView && SolarTwin.snapshot().view.pitch < 1",timeout=15000)
-            print("RASTER PREVIEW", page.locator("#heatmap-note").inner_text(),flush=True)
-            page.locator("#raster-view").click()
-            page.wait_for_function("!SolarTwin.snapshot().rasterView && SolarTwin.snapshot().view.pitch > 10",timeout=15000)
+        page.locator("#step-plan").click()
+        page.locator("#rank-toggle").click()
         page.locator(".rank-row").first.click()
         page.wait_for_timeout(2300)
-        assert page.locator("#detail-card").is_visible()
-        assert page.locator("#detail-yield").inner_text() not in ("","—")
-        print("INSPECTOR",page.locator("#detail-title").inner_text(),flush=True)
-        page.locator("#close-detail").click()
-        assert page.locator("#leaderboard").is_visible()
+        assert page.locator(".rank-row.active").count()==1
+        assert page.evaluate("SolarTwin.snapshot().focused") is not None
+        print("TOP ROOF FOCUS",page.evaluate("SolarTwin.snapshot().focused"),flush=True)
+        page.locator("#rank-toggle").click()
         page.locator("#reset-view").click()
         page.wait_for_timeout(1700)
         page.locator("#story-btn").click()
         page.wait_for_function("SolarTwin.snapshot().story",timeout=10000)
         if args.story:
-            page.wait_for_function("!SolarTwin.snapshot().story",timeout=40000)
+            page.wait_for_function("!SolarTwin.snapshot().story",timeout=90000)
+            assert page.evaluate("SolarGlobe.snapshot().beat")==3
         else:
             page.locator("#story-btn").click()
         assert not page.evaluate("SolarTwin.snapshot().story")
+        if page.evaluate("SolarGlobe.snapshot().mode")=="globe":
+            page.locator("#step-shadows").click()
+            page.wait_for_function("SolarGlobe.snapshot().mode==='city'",timeout=90000)
         # Verify city switching when more than one published city is present.
         options=page.locator("#city-select option").count()
         if options>1:
