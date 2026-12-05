@@ -1,0 +1,85 @@
+{
+ "id": "london",
+ "name": "London \u00b7 City of London",
+ "country": "UK",
+ "center": [
+  -0.085,
+  51.5145
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  -0.09726971203930143,
+  51.506810475845846,
+  -0.07273028796069858,
+  51.52218952415415
+ ],
+ "lat": 51.5145,
+ "lon": -0.085,
+ "tz_offset_h": 0,
+ "totals": {
+  "n_buildings": 1857,
+  "roof_area_m2": 1418772.0,
+  "usable_area_m2": 795925.8,
+  "pv_kwp": 167144.4,
+  "annual_mwh": 147751.4,
+  "capex_usd": 250716627.0,
+  "unshaded_mwh": 172781.4,
+  "homes_powered": 14775,
+  "co2_t": 59101,
+  "avg_shade_loss": 0.119,
+  "naive_overestimate": 1.17
+ },
+ "monthly_mwh": [
+  2921.2,
+  4592.6,
+  12390.7,
+  18809.3,
+  21489.8,
+  22700.9,
+  20810.3,
+  18196.5,
+  13065.4,
+  6768.7,
+  3633.6,
+  2372.5
+ ],
+ "ghi_kwh_m2_year": 1208.1,
+ "unshaded_kwh_m2_year": 1208.2,
+ "irr_png": "london_irr.png",
+ "irr_bounds": [
+  -0.09726971203930143,
+  51.506810475845846,
+  -0.07273028796069858,
+  51.52218952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 1438024,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 5.0,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "london_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

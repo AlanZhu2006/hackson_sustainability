@@ -1,0 +1,85 @@
+{
+ "id": "paris",
+ "name": "Paris \u00b7 La D\u00e9fense",
+ "country": "France",
+ "center": [
+  2.238,
+  48.892
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -30,
+ "bbox": [
+  2.226386506534461,
+  48.88431047584585,
+  2.249613493465539,
+  48.899689524154155
+ ],
+ "lat": 48.892,
+ "lon": 2.238,
+ "tz_offset_h": 1,
+ "totals": {
+  "n_buildings": 1588,
+  "roof_area_m2": 844347.0,
+  "usable_area_m2": 474317.4,
+  "pv_kwp": 99606.7,
+  "annual_mwh": 93367.1,
+  "capex_usd": 149409981.0,
+  "unshaded_mwh": 109965.3,
+  "homes_powered": 9337,
+  "co2_t": 37347,
+  "avg_shade_loss": 0.127,
+  "naive_overestimate": 1.18
+ },
+ "monthly_mwh": [
+  1733.3,
+  3297.7,
+  7527.8,
+  11286.9,
+  12782.9,
+  14316.1,
+  13378.3,
+  12688.0,
+  7497.5,
+  4899.3,
+  2223.7,
+  1735.5
+ ],
+ "ghi_kwh_m2_year": 1291.5,
+ "unshaded_kwh_m2_year": 1292.0,
+ "irr_png": "paris_irr.png",
+ "irr_bounds": [
+  2.226386506534461,
+  48.88431047584585,
+  2.249613493465539,
+  48.899689524154155
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 867264,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.4,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "paris_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

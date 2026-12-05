@@ -1,0 +1,9 @@
+# local tooling / logs
+web/.test-deps/
+web/tests/*.png
+web/tests/*.log
+**/__pycache__/
+*.log
+.d2/
+engine/cache/
+engine/retry_fetch.log

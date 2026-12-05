@@ -1,0 +1,85 @@
+{
+ "id": "hongkong",
+ "name": "Hong Kong \u00b7 Central",
+ "country": "China",
+ "center": [
+  114.158,
+  22.281
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -15,
+ "bbox": [
+  114.14974824159678,
+  22.273310475845847,
+  114.16625175840322,
+  22.28868952415415
+ ],
+ "lat": 22.281,
+ "lon": 114.158,
+ "tz_offset_h": 8,
+ "totals": {
+  "n_buildings": 1601,
+  "roof_area_m2": 808949.0,
+  "usable_area_m2": 397262.4,
+  "pv_kwp": 83425.1,
+  "annual_mwh": 91478.9,
+  "capex_usd": 125137656.0,
+  "unshaded_mwh": 135436.9,
+  "homes_powered": 9148,
+  "co2_t": 36592,
+  "avg_shade_loss": 0.252,
+  "naive_overestimate": 1.48
+ },
+ "monthly_mwh": [
+  6394.4,
+  6139.4,
+  7768.1,
+  8316.6,
+  9233.5,
+  8913.1,
+  9144.7,
+  8471.0,
+  8236.4,
+  7328.5,
+  5979.1,
+  5554.1
+ ],
+ "ghi_kwh_m2_year": 1659.4,
+ "unshaded_kwh_m2_year": 1660.9,
+ "irr_png": "hongkong_irr.png",
+ "irr_bounds": [
+  114.14974824159678,
+  22.273310475845847,
+  114.16625175840322,
+  22.28868952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 812492,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 2.5,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "hongkong_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

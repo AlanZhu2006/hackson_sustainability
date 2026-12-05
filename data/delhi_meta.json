@@ -1,0 +1,85 @@
+{
+ "id": "delhi",
+ "name": "Delhi \u00b7 Connaught Place",
+ "country": "India",
+ "center": [
+  77.2167,
+  28.6315
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  77.20800058803007,
+  28.623810475845847,
+  77.22539941196993,
+  28.63918952415415
+ ],
+ "lat": 28.6315,
+ "lon": 77.2167,
+ "tz_offset_h": 5.5,
+ "totals": {
+  "n_buildings": 733,
+  "roof_area_m2": 613250.0,
+  "usable_area_m2": 367686.6,
+  "pv_kwp": 77214.2,
+  "annual_mwh": 107094.5,
+  "capex_usd": 115821279.0,
+  "unshaded_mwh": 108100.7,
+  "homes_powered": 10709,
+  "co2_t": 42838,
+  "avg_shade_loss": 0.009,
+  "naive_overestimate": 1.01
+ },
+ "monthly_mwh": [
+  6693.3,
+  7428.7,
+  10954.3,
+  11798.2,
+  10879.5,
+  9994.0,
+  9710.9,
+  8538.0,
+  9531.6,
+  8167.5,
+  7147.2,
+  6251.4
+ ],
+ "ghi_kwh_m2_year": 1747.0,
+ "unshaded_kwh_m2_year": 1748.8,
+ "irr_png": "delhi_irr.png",
+ "irr_bounds": [
+  77.20800058803007,
+  28.623810475845847,
+  77.22539941196993,
+  28.63918952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 634970,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 2.3,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "delhi_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

@@ -1,0 +1,85 @@
+{
+ "id": "mexicocity",
+ "name": "Mexico City \u00b7 Reforma",
+ "country": "Mexico",
+ "center": [
+  -99.1676,
+  19.427
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -30,
+ "bbox": [
+  -99.17569661760373,
+  19.419310475845847,
+  -99.15950338239625,
+  19.43468952415415
+ ],
+ "lat": 19.427,
+ "lon": -99.1676,
+ "tz_offset_h": -6,
+ "totals": {
+  "n_buildings": 3468,
+  "roof_area_m2": 1304863.0,
+  "usable_area_m2": 758265.6,
+  "pv_kwp": 159235.8,
+  "annual_mwh": 271247.0,
+  "capex_usd": 238853664.0,
+  "unshaded_mwh": 296180.7,
+  "homes_powered": 27125,
+  "co2_t": 108499,
+  "avg_shade_loss": 0.071,
+  "naive_overestimate": 1.09
+ },
+ "monthly_mwh": [
+  19229.6,
+  19313.3,
+  26316.6,
+  28581.5,
+  25711.9,
+  20911.6,
+  25142.8,
+  25290.0,
+  22633.5,
+  21531.8,
+  19693.0,
+  16891.5
+ ],
+ "ghi_kwh_m2_year": 2251.3,
+ "unshaded_kwh_m2_year": 2251.8,
+ "irr_png": "mexicocity_irr.png",
+ "irr_bounds": [
+  -99.17569661760373,
+  19.419310475845847,
+  -99.15950338239625,
+  19.43468952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 1315387,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.6,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "mexicocity_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

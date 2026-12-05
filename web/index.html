@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b101b">
+  <meta name="description" content="SolarTwin — explore a city's rooftop solar potential, simulate its sun, and plan a community solar investment.">
+  <meta property="og:title" content="SolarTwin — Urban Solar Intelligence">
+  <meta property="og:description" content="Explore the world's solar resource and shadow-aware rooftop energy in immersive city digital twins.">
+  <meta property="og:image" content="https://alanzhu2006.github.io/hackson_sustainability/web/screenshot-globe.png">
+  <meta property="og:type" content="website">
+  <title>SolarTwin — Urban Solar Intelligence</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131826'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23ffcc72'/%3E%3Cpath d='M32 7v9m0 32v9M7 32h9m32 0h9M14 14l6 6m24 24 6 6m0-36-6 6M20 44l-6 6' stroke='%23ffcc72' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Pinned CDN UMD distributions, mirrored locally for a reliable live pitch. -->
+  <script type="application/json" data-src="vendor/maplibre-gl.js" data-cdn="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="application/json" data-src="vendor/deck.gl.js" data-cdn="https://unpkg.com/deck.gl@9.4.2/dist.min.js"></script>
+  <script defer src="vendor/globe.gl.min.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="globe.js"></script>
+</head>
+<body class="globe-active">
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21V9l6-3v15m0 0V3h9v18m0 0v-9h3v9M2 21h20M12 7h3m-3 4h3m-3 4h3M5.5 12h1m-1 4h1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C9 3 4 8.5 4 15c0 4 2.5 6 6 5.5 6.5-.5 11-6 10.5-17zM4 21 15 10"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
+    <symbol id="i-shadow" viewBox="0 0 24 24"><path d="M5 4h10v12H5zM15 4l5 5v12H10l-5-5m5 0 5 5m0-9 5 5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 2v5m-4 2h8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-story" viewBox="0 0 24 24"><path d="M4 6h16v13H4zM4 6l5-3m3 3 5-3M4 11h16"/><path d="m11 13 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4m8-4v4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z" fill="currentColor"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2v20m5-16H9a3.5 3.5 0 0 0 0 7h6a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  </svg>
+
+  <section id="globe-view" aria-label="Global solar resource explorer">
+    <div id="globe-stars" aria-hidden="true"></div>
+    <div class="globe-horizon" aria-hidden="true"></div>
+    <div id="earth-stage" aria-label="Interactive globe, drag to rotate and scroll to zoom"></div>
+    <div class="globe-vignette" aria-hidden="true"></div>
+    <header class="globe-header">
+      <div class="brand"><div class="brand-icon"><svg class="icon"><use href="#i-sun"/></svg></div><div><div class="wordmark">Solar<span>Twin</span><span class="wordmark-dot">.</span></div><div class="brand-sub">URBAN SOLAR INTELLIGENCE</div></div></div>
+      <div class="globe-header-center"><span class="globe-live"></span> GLOBAL SOLAR ATLAS <span class="globe-slash">/</span> 2025</div>
+      <div class="globe-header-right">
+        <div class="sdg-group" title="United Nations Sustainable Development Goals">
+          <div class="sdg sdg7"><span class="sdg-num">7</span><svg class="icon"><use href="#i-sun"/></svg><span>AFFORDABLE<br>CLEAN ENERGY</span></div>
+          <div class="sdg sdg11"><span class="sdg-num">11</span><svg class="icon"><use href="#i-city"/></svg><span>SUSTAINABLE<br>CITIES</span></div>
+          <div class="sdg sdg13"><span class="sdg-num">13</span><svg class="icon"><use href="#i-leaf"/></svg><span>CLIMATE<br>ACTION</span></div>
+        </div>
+        <button class="story-btn" id="globe-story" type="button"><svg class="icon"><use href="#i-story"/></svg> Story mode <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+    </header>
+    <section class="globe-intro">
+      <div class="globe-kicker"><span></span> THE WORLD, IN A NEW LIGHT</div>
+      <h1>Solar<span>Twin</span><i>.</i></h1>
+      <h2>Every rooftop's<br>true solar potential.</h2>
+      <p>Ray-traced from real weather &amp; real shadows. Explore the world's solar resource, then dive into a city-scale digital twin.</p>
+      <button id="globe-explore" class="globe-cta" type="button"><svg class="icon"><use href="#i-city"/></svg><span>Explore New York</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+      <div class="globe-cta-note" id="globe-nyc-note">CITY DIGITAL TWIN</div>
+      <div class="globe-resource-key">
+        <div class="eyebrow">ANNUAL SOLAR RESOURCE <span>kWh/m²</span></div>
+        <div class="color-scale"></div>
+        <div class="globe-legend-ticks"><span>800</span><span>1,500</span><span>2,200+</span></div>
+        <div class="globe-legend-twin"><span></span> Digital twin location</div>
+      </div>
+    <section id="shading-check" class="shading-check glass" aria-label="Shading reality check">
+      <h3><svg class="icon"><use href="#i-shadow"/></svg> Shading reality check</h3>
+      <p>Naive tools overestimate modeled rooftop PV</p>
+      <ol id="shading-ranks"><li>Loading district comparisons…</li></ol>
+      <small id="shading-coverage">Published districts only</small>
+    </section>
+    </section>
+    <aside class="globe-atlas glass" aria-label="Ranked city solar resources">
+      <button class="sheet-toggle" id="atlas-sheet-toggle" type="button" aria-expanded="true" aria-controls="atlas-sheet-content"><span>Explore solar cities</span><svg class="icon"><use href="#i-chevron"/></svg></button>
+      <div id="atlas-sheet-content" class="atlas-sheet-content">
+      <div class="atlas-top"><div class="eyebrow"><span class="globe-live"></span> EXPLORE THE ATLAS</div><h2>Solar cities <span id="globe-city-count">—</span></h2><p>Ranked by annual solar resource</p></div>
+      <label class="atlas-search"><svg class="icon"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="globe-search" type="search" placeholder="Search cities or countries" autocomplete="off" aria-label="Search cities or countries"></label>
+      <div class="atlas-tabs"><button id="atlas-all" class="selected" aria-pressed="true">All cities</button><button id="atlas-twins" aria-pressed="false">Digital twins</button></div>
+      <div class="atlas-label"><span>CITY / COUNTRY</span><span>kWh/m²/yr</span></div>
+      <div id="globe-city-list" role="list"></div>
+      <div class="atlas-footer"><svg class="icon"><use href="#i-info"/></svg><span id="atlas-source">Loading global weather data…</span></div>
+      </div>
+    </aside>
+    <div id="globe-info" class="globe-info glass" hidden aria-live="polite"></div>
+    <div class="globe-controls"><button id="globe-rotate" type="button" title="Pause globe rotation" aria-label="Pause globe rotation"><svg class="icon"><use href="#i-pause"/></svg></button><button id="globe-plus" type="button" title="Zoom in" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button><button id="globe-minus" type="button" title="Zoom out" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button><button id="globe-reset" type="button" title="Reset globe view" aria-label="Reset globe view"><svg class="icon"><use href="#i-crosshair"/></svg></button></div>
+    <div class="globe-instructions"><span>DRAG TO ROTATE</span><i></i><span>SCROLL TO ZOOM</span><i></i><span>SELECT A CITY TO EXPLORE</span></div>
+    <footer class="globe-stats glass"><div><strong id="stat-cities">—</strong><span id="stat-city-label">GLOBAL CITIES</span></div><div><strong>8,760 <small>h</small></strong><span id="stat-weather-label">2025 WEATHER MODEL</span></div><div><strong id="stat-twins">—</strong><span id="stat-twin-label">DIGITAL TWIN LOCATIONS</span></div><div><strong id="stat-energy">—</strong><span>MWh/yr · TWIN DISTRICTS</span></div><div><strong id="stat-homes">—</strong><span>HOMES EQUIVALENT</span></div></footer>
+    <div class="globe-credit">Earth imagery: NASA Blue Marble · Solar resource: annual GHI <span id="globe-sun-label" hidden> · Live day/night illumination</span></div>
+    <div id="globe-flight" class="globe-flight" hidden aria-live="polite"><div class="globe-kicker"><span></span> DESCENDING TO THE SURFACE</div><strong id="globe-flight-city">New York</strong><span id="globe-flight-status">Opening city digital twin…</span><div class="splash-track"><i></i></div></div>
+    <div id="globe-loading" class="globe-loading" role="status"><div class="splash-sun"><svg class="icon"><use href="#i-sun"/></svg></div><span>INITIALIZING EARTH</span></div>
+  </section>
+  <main id="app" inert aria-hidden="true">
+    <div id="map" aria-label="Interactive 3D map of rooftop solar potential"></div>
+    <div id="map-vignette" aria-hidden="true"></div>
+    <div id="map-error" class="map-error glass" hidden><svg class="icon"><use href="#i-info"/></svg><h2>3D map unavailable</h2><p id="map-error-message">This browser could not initialize WebGL. Try Chrome or Firefox with hardware acceleration enabled.</p></div>
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon"><svg class="icon"><use href="#i-sun"/></svg></div>
+        <div><div class="wordmark">Solar<span>Twin</span><span class="wordmark-dot">.</span></div><div class="brand-sub">URBAN SOLAR INTELLIGENCE</div></div>
+      </div>
+      <div class="header-sep"></div>
+      <div class="tagline"><strong>Every rooftop's true solar potential.</strong><br><span>Ray-traced from real weather &amp; real shadows</span></div>
+      <div class="header-right">
+        <button class="globe-back" id="globe-back" type="button" title="Back to globe (G)"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a12 12 0 0 1 0 18m0-18a12 12 0 0 0 0 18"/></svg> Globe <kbd>G</kbd></button>
+        <a class="globe-back" id="gauss-link" href="gaussian/?city=nyc" title="Open the Gaussian-splat radiance view of this city" style="text-decoration:none;margin-left:8px"><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="8" r="2"/><circle cx="14" cy="6" r="3"/><circle cx="18" cy="15" r="2.5"/><circle cx="9" cy="16" r="3.5"/></svg> Gaussian twin</a>
+        <div class="sdg-group" title="United Nations Sustainable Development Goals">
+          <div class="sdg sdg7"><span class="sdg-num">7</span><svg class="icon"><use href="#i-sun"/></svg><span>AFFORDABLE<br>CLEAN ENERGY</span></div>
+          <div class="sdg sdg11"><span class="sdg-num">11</span><svg class="icon"><use href="#i-city"/></svg><span>SUSTAINABLE<br>CITIES</span></div>
+          <div class="sdg sdg13"><span class="sdg-num">13</span><svg class="icon"><use href="#i-leaf"/></svg><span>CLIMATE<br>ACTION</span></div>
+        </div>
+        <button type="button" class="story-btn" id="story-btn"><svg class="icon"><use href="#i-story"/></svg><span>Story mode</span><svg class="icon arrow-small"><use href="#i-arrow"/></svg></button>
+      </div>
+    </header>
+
+    <button type="button" class="sheet-toggle mobile-city-toggle glass" id="city-sheet-toggle" aria-expanded="false" aria-controls="city-sidebar"><span>City overview &amp; planner</span><svg class="icon"><use href="#i-chevron"/></svg></button>
+    <aside id="city-sidebar" class="sidebar glass" aria-label="City overview and community solar planner">
+      <section class="city-block">
+        <div class="eyebrow section-eyebrow"><span class="small-dot"></span> CITY DIGITAL TWIN <span class="status-badge" id="data-status">CONNECTING</span></div>
+        <label class="city-select-wrap" for="city-select"><svg class="icon pin-icon"><use href="#i-pin"/></svg><select id="city-select" aria-label="Select city" disabled><option>Loading cities…</option></select><svg class="icon chevron"><use href="#i-chevron"/></svg></label>
+        <div class="city-context"><span id="roof-count">— rooftops</span><span class="dot-sep"></span><span id="weather-note">2025 annual weather</span></div>
+      </section>
+      <section class="potential-block">
+        <div class="eyebrow"><svg class="icon amber-icon"><use href="#i-bolt"/></svg> ANNUAL SOLAR POTENTIAL</div>
+        <div class="hero-value"><span id="energy-value">—</span><span id="energy-unit" class="hero-unit">GWh/yr</span></div>
+        <div class="hero-caption"><span class="live-dash"></span> Shading-aware photovoltaic energy</div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-label"><svg class="icon"><use href="#i-home"/></svg> Homes powered</div><div class="metric-value" id="homes-value">—</div><div class="metric-meta">households / yr</div></div>
+          <div class="metric"><div class="metric-label"><svg class="icon green-icon"><use href="#i-leaf"/></svg> CO₂ avoided</div><div class="metric-value" id="co2-value">—</div><div class="metric-meta">tonnes / yr</div></div>
+          <div class="metric"><div class="metric-label"><svg class="icon"><use href="#i-bolt"/></svg> Peak capacity</div><div class="metric-value"><span id="capacity-value">—</span><span class="metric-unit"> MWp</span></div><div class="metric-meta">installed potential</div></div>
+          <div class="metric"><div class="metric-label"><svg class="icon pink-icon"><use href="#i-shadow"/></svg> Shading loss</div><div class="metric-value shade-value"><span id="shade-value">—</span><span class="metric-unit">%</span></div><div class="tiny-meter"><i id="shade-meter"></i></div></div>
+        </div>
+      </section>
+      <section class="chart-block">
+        <div class="section-title"><h2>Seasonal generation</h2><span class="micro-tag">MWh / month</span></div>
+        <svg id="monthly-chart" viewBox="0 0 304 89" role="img" aria-label="Monthly generation"></svg>
+        <div class="chart-footer"><span><span class="legend-dot"></span> 2025 energy model</span><span id="best-month">—</span></div>
+      </section>
+      <section class="planner-block">
+        <div class="section-title"><h2><svg class="icon mint-icon"><use href="#i-target"/></svg> Community solar planner</h2><span class="planner-tag">ROI</span></div>
+        <p class="section-desc">Invest in the highest-return roofs first.</p>
+        <div class="budget-readout"><span>Investment budget</span><strong id="budget-label">$0</strong></div>
+        <input type="range" id="budget" class="slider mint-slider" min="0" max="1000" value="0" step="1" aria-label="Investment budget">
+        <div class="range-labels"><span>$0</span><span id="budget-max">—</span></div>
+        <div class="plan-selection"><span class="selected-dot"></span><strong id="selected-count">0 roofs selected</strong><span id="spent-label">$0 allocated</span></div>
+        <div class="plan-metrics">
+          <div><span>Energy / yr</span><strong id="plan-energy">—</strong></div>
+          <div><span>Homes / yr</span><strong id="plan-homes">—</strong></div>
+          <div><span>CO₂ / yr</span><strong id="plan-co2">—</strong></div>
+          <div><span>Avg payback</span><strong id="plan-payback">—</strong></div>
+        </div>
+      </section>
+      <div class="sidebar-footer"><svg class="icon"><use href="#i-info"/></svg><span id="assumption-label" title="PV system assumptions">Model assumptions loading…</span></div>
+    </aside>
+
+    <div class="map-heading" aria-live="polite">
+      <div class="map-kicker"><span class="pulse-dot"></span> INTERACTIVE 3D MODEL <span class="map-kicker-sep">/</span> <span id="map-data-mode">SOLAR POTENTIAL</span></div>
+      <h1 id="map-title">Exploring the city</h1>
+      <div class="map-subheading"><span id="country-label">—</span><span class="dot-sep"></span><span id="map-roofs">—</span><span class="dot-sep" id="engine-sep" hidden></span><span id="engine-label" hidden></span></div>
+    </div>
+
+    <button type="button" class="sheet-toggle mobile-tools-toggle glass" id="tools-sheet-toggle" aria-expanded="false" aria-controls="city-tools"><span>Roof rankings &amp; tools</span><svg class="icon"><use href="#i-chevron"/></svg></button>
+    <aside id="city-tools" class="right-alley" aria-label="Roof rankings and map legend">
+      <section class="leaderboard glass" id="leaderboard">
+        <button class="leaderboard-header" id="rank-toggle" type="button" aria-expanded="true" aria-controls="rank-body"><span class="leader-icon"><svg class="icon"><use href="#i-trophy"/></svg></span><span><strong>Top 10 roofs</strong><small>Ranked by return on investment</small></span><svg class="icon collapse-icon"><use href="#i-chevron"/></svg></button>
+        <div id="rank-body"><div class="rank-table-head"><span>ROOFTOP</span><span>PAYBACK</span></div><div id="rank-list"></div><div class="rank-footer"><svg class="icon"><use href="#i-crosshair"/></svg> Select a roof to fly there</div></div>
+      </section>
+      <section class="detail glass" id="detail-card" hidden aria-live="polite">
+        <div class="detail-header"><span class="eyebrow"><svg class="icon amber-icon"><use href="#i-city"/></svg> ROOF INSPECTOR</span><button class="icon-button close-detail" id="close-detail" type="button" aria-label="Close building inspector"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <h2 id="detail-title">Rooftop</h2><div id="detail-rank" class="detail-rank">—</div>
+        <div class="detail-yield"><strong id="detail-yield">—</strong><span>kWh/m²/year</span></div>
+        <div class="detail-shade"><span>Annual shading loss</span><strong id="detail-shade">—</strong></div><div class="detail-meter"><i id="detail-shade-meter"></i></div>
+        <div id="detail-metrics" class="detail-metrics"></div>
+        <button class="outline-btn" id="focus-roof" type="button"><svg class="icon"><use href="#i-crosshair"/></svg> Focus this roof</button>
+      </section>
+      <div class="right-bottom">
+        <div class="map-tools glass" aria-label="Map navigation">
+          <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button>
+          <button type="button" id="north" title="Reset bearing" aria-label="Reset bearing"><span id="compass-needle">▲</span><span class="north-letter">N</span></button>
+          <button type="button" id="reset-view" title="Reset city view" aria-label="Reset city view"><svg class="icon"><use href="#i-crosshair"/></svg></button>
+        </div>
+        <section class="legend glass">
+          <div class="legend-heading"><svg class="icon"><use href="#i-layers"/></svg><strong>Solar irradiance</strong><span>kWh/m²/yr</span></div>
+          <div class="color-scale"></div>
+          <div class="legend-ticks" id="legend-ticks"><span>0</span><span>500</span><span>1,000</span><span>1,500</span></div>
+          <div class="legend-caption"><span>Low potential</span><span>High potential</span></div>
+          <div class="legend-selected"><span class="legend-swatch"></span> Community solar selection</div>
+          <label class="toggle-row"><span><svg class="icon"><use href="#i-layers"/></svg> Rooftop heatmap</span><input type="checkbox" id="heatmap-toggle" checked><span class="toggle-switch" aria-hidden="true"></span></label>
+          <div class="legend-note" id="heatmap-note">Roof heatmap overlay (when available)</div>
+          <button type="button" class="raster-view-btn" id="raster-view" aria-pressed="false" disabled><svg class="icon"><use href="#i-layers"/></svg><span>Inspect raster</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+        </section>
+      </div>
+    </aside>
+
+    <section class="solar-dock glass" aria-label="Sun simulation controls">
+      <div class="solar-head">
+        <div class="solar-title"><span class="sun-disc"><svg class="icon"><use href="#i-sun"/></svg></span><div><h2>Sun simulation</h2><span id="sun-mode-label">LIVE 3D SHADOWS</span></div></div>
+        <div class="sun-metrics"><div><span>ELEVATION</span><strong id="sun-elevation">—°</strong></div><div><span>AZIMUTH</span><strong id="sun-azimuth">—°</strong></div></div>
+        <button class="play-btn" type="button" id="play-btn" aria-pressed="false"><svg class="icon"><use href="#i-play"/></svg><span>Play day</span><kbd>␣</kbd></button>
+      </div>
+      <div class="solar-controls">
+        <div class="solar-control date-control"><label for="day-slider"><span><svg class="icon"><use href="#i-calendar"/></svg> Date</span><strong id="date-label">Jun 21, 2025</strong></label><input class="slider amber-slider" id="day-slider" type="range" min="1" max="365" step="1" value="172"><div class="range-labels"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div></div>
+        <div class="solar-control time-control"><label for="time-slider"><span><svg class="icon"><use href="#i-clock"/></svg> Local time</span><strong id="time-label">08:00</strong></label><div class="time-track-wrap"><span id="daylight-band"></span><input class="slider amber-slider" id="time-slider" type="range" min="0" max="1440" step="5" value="480"></div><div class="range-labels times"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+      </div>
+      <div class="solar-footer"><span><span class="live-dash"></span> <span id="sunrise-label">Sunrise — · Sunset —</span></span><span id="sun-condition">Daylight</span></div>
+    </section>
+
+    <div class="map-help"><span>Drag to pan</span><span class="dot-sep"></span><span>Right-drag to tilt &amp; rotate</span><span class="dot-sep"></span><span>Scroll to zoom</span></div>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <div id="story-banner" class="story-banner glass" hidden><span class="story-progress"></span><span class="eyebrow">SOLARTWIN TOUR</span><strong id="story-caption">A city of untapped potential</strong><button type="button" id="story-stop" class="icon-button" aria-label="Stop story mode"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="map-credit">Imagery © Esri, Maxar, Earthstar Geographics · Building data © OpenStreetMap contributors</div>
+    <div id="splash" class="splash" role="status" aria-live="polite"><div class="splash-content"><div class="splash-sun"><svg class="icon"><use href="#i-sun"/></svg></div><div class="wordmark splash-wordmark">Solar<span>Twin</span><span class="wordmark-dot">.</span></div><div class="splash-tagline">Bringing every rooftop into the light.</div><div class="splash-track"><i></i></div><div class="splash-status" id="splash-status">INITIALIZING THE DIGITAL TWIN</div></div></div>
+  </main>
+</body>
+</html>

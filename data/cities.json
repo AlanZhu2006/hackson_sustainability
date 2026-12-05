@@ -1,0 +1,57 @@
+[
+ {
+  "id": "nyc",
+  "name": "New York \u00b7 Midtown",
+  "country": "USA"
+ },
+ {
+  "id": "tokyo",
+  "name": "Tokyo \u00b7 Shinjuku",
+  "country": "Japan"
+ },
+ {
+  "id": "barcelona",
+  "name": "Barcelona \u00b7 Eixample",
+  "country": "Spain"
+ },
+ {
+  "id": "london",
+  "name": "London \u00b7 City of London",
+  "country": "UK"
+ },
+ {
+  "id": "paris",
+  "name": "Paris \u00b7 La D\u00e9fense",
+  "country": "France"
+ },
+ {
+  "id": "shanghai",
+  "name": "Shanghai \u00b7 Lujiazui",
+  "country": "China"
+ },
+ {
+  "id": "hongkong",
+  "name": "Hong Kong \u00b7 Central",
+  "country": "China"
+ },
+ {
+  "id": "singapore",
+  "name": "Singapore \u00b7 CBD",
+  "country": "Singapore"
+ },
+ {
+  "id": "delhi",
+  "name": "Delhi \u00b7 Connaught Place",
+  "country": "India"
+ },
+ {
+  "id": "mexicocity",
+  "name": "Mexico City \u00b7 Reforma",
+  "country": "Mexico"
+ },
+ {
+  "id": "chicago",
+  "name": "Chicago \u00b7 The Loop",
+  "country": "USA"
+ }
+]

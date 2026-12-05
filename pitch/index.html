@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarTwin · Hackathon pitch</title>
+<meta name="description" content="SolarTwin — a shading-aware digital twin for rooftop solar planning.">
+<style>
+@font-face{font-family:Inter;src:url('../web/vendor/inter-latin.woff2') format('woff2');font-weight:400 800;font-style:normal;font-display:swap}
+:root{
+  --bg:#090c16;--panel:#111725;--panel2:#151c2c;--text:#f4f5fb;--muted:#aab3c8;--dim:#75849e;--line:#303c55;
+  --purple:#0d0887;--magenta:#7e03a8;--rose:#cc4778;--orange:#f89540;--yellow:#f0f921;
+  --sdg7:#FCC30B;--sdg11:#FD9D24;--sdg13:#3F7E44;--plasma:linear-gradient(90deg,#0d0887,#7e03a8,#cc4778,#f89540,#f0f921)
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#05070d;color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{-webkit-tap-highlight-color:transparent}button{font:inherit}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:5px}
+#viewport{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+#deck{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center;overflow:hidden;background:var(--bg);isolation:isolate;box-shadow:0 0 100px #000}
+#deck::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 78% 38%,#29204c66,transparent 50%),radial-gradient(ellipse at 10% 0%,#34305d40,transparent 45%),#0a0d17}
+#deck::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background-image:radial-gradient(circle,#a9b9e9 0.8px,transparent 1.3px),radial-gradient(circle,#8196cd 0.65px,transparent 1.1px);background-position:15px 9px,47px 64px;background-size:151px 123px,207px 193px;mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 85%,transparent)}
+.chrome{position:absolute;left:76px;right:76px;top:36px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.025em}
+.brand-mark{color:var(--yellow);font-size:25px;line-height:1;text-shadow:0 0 24px #f0f92150}
+.header-label{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px;letter-spacing:.15em;text-transform:uppercase;font-weight:600}.header-label::before{content:"";display:block;width:36px;height:2px;background:var(--plasma)}
+.slide{display:none;position:absolute;inset:0;padding:111px 76px 85px;overflow:hidden}
+.slide.active{display:block}
+.slide h1,.slide h2,.slide h3,.slide p{margin:0}
+.slide h2{font-size:63px;line-height:1.05;letter-spacing:-.053em;font-weight:800}
+.eyebrow{font-size:15px;text-transform:uppercase;color:#f5a76a;letter-spacing:.15em;font-weight:700;margin-bottom:16px}
+.lede{font-size:25px;line-height:1.4;color:var(--muted);letter-spacing:-.025em;margin-top:16px!important;max-width:1100px}
+.gradient-text{color:var(--orange);background:linear-gradient(95deg,#ff8e64 4%,#f7c64f 49%,#f0f921 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.micro{font-size:14px;color:var(--dim);letter-spacing:.02em}
+.kicker{font-size:16px;font-weight:700;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.glass{background:linear-gradient(150deg,#182035eb,#111624e8);border:1px solid #39435b;border-radius:19px}
+.nav{position:absolute;bottom:26px;left:76px;right:76px;display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:center;z-index:10}
+.nav-brand{display:flex;align-items:center;gap:14px;color:#8b96b0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.nav-brand .line{width:100px;height:3px;border-radius:9px;background:var(--plasma)}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{padding:0;width:20px;height:5px;border-radius:10px;border:0;background:#39435b;cursor:pointer}
+.dot.active{width:40px;background:linear-gradient(90deg,#cc4778,#f89540,#f0f921)}
+.nav-right{display:flex;justify-content:flex-end;gap:9px;align-items:center}
+.hint{font-size:13px;color:#8c98b1;margin-right:11px}
+.nav-btn{width:36px;height:34px;border:1px solid #3b465f;background:#161e2d;color:#dce3f5;border-radius:8px;cursor:pointer;font-size:19px;display:grid;place-items:center;padding:0}
+.nav-btn:hover{background:#29344b;border-color:#f89540}.nav-btn:disabled{opacity:.32;cursor:default}
+#slide-count{font-size:14px;color:#b8c3d9;font-variant-numeric:tabular-nums;letter-spacing:.05em;margin-left:9px}
+
+/* SDG labels */
+.badges{display:flex;gap:13px}
+.sdg{display:flex;align-items:center;gap:13px;background:#101827c9;border:1px solid #334057;padding:12px 18px 12px 12px;border-radius:10px;min-height:69px}
+.sdg .num{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:25px;color:#0f1421}
+.sdg.s7 .num{background:var(--sdg7)}.sdg.s11 .num{background:var(--sdg11)}.sdg.s13 .num{background:var(--sdg13);color:white}
+.sdg .sdg-copy{font-size:16px;font-weight:700;line-height:1.24}.sdg .sdg-copy small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.13em}
+
+/* 01: title */
+.title-slide{padding-top:147px}
+.hero{position:relative;z-index:2;width:820px}
+.hero .eyebrow{margin-bottom:25px}
+.hero h1{font-weight:800;letter-spacing:-.072em;line-height:1.01}
+.hero-name{display:block;font-size:119px;white-space:nowrap;line-height:1.03}
+.hero-name .sun{display:inline-block;font-size:97px;margin-right:12px;vertical-align:7px;color:#f0f921;font-family:Arial,sans-serif;text-shadow:0 0 50px #f8954060}
+.hero-tag{display:block;font-size:68px;margin-top:24px;max-width:715px;line-height:1.06;letter-spacing:-.052em;color:#ecf0fa}
+.hero-desc{font-size:25px;color:#b6bfd3;line-height:1.47;margin:32px 0 35px!important;max-width:650px}
+.title-slide .badges{margin-top:42px;gap:11px}
+.hero-art{width:850px;height:712px;position:absolute;right:8px;top:74px;z-index:1;filter:drop-shadow(0 20px 30px #0009)}
+.hero-art svg{display:block;width:100%;height:100%}
+.hero-legend{position:absolute;right:95px;bottom:115px;width:293px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.1em;color:#a9b4ca;text-transform:uppercase}
+.legend-ramp{height:7px;border-radius:9px;background:var(--plasma);margin:10px 0 7px}
+.legend-ends{display:flex;justify-content:space-between;color:#c9d2e3;font-size:12px;letter-spacing:.04em}
+
+/* 02: problem */
+.problem-grid{display:grid;grid-template-columns:490px 1fr;gap:39px;margin-top:36px;align-items:stretch}
+.problem-notes{display:flex;flex-direction:column;gap:17px}
+.statement{padding:23px 25px;display:grid;grid-template-columns:32px 1fr;gap:17px;min-height:113px}
+.statement .symbol{font-size:26px;color:#ffb65c;font-weight:800}
+.statement strong{font-size:24px;letter-spacing:-.03em;line-height:1.22}
+.statement p{font-size:18px;color:var(--muted);line-height:1.38;margin-top:5px}
+.problem-art{padding:22px 22px 17px;position:relative}
+.problem-art svg{width:100%;height:414px;display:block}
+.problem-art .diagram-label{display:flex;justify-content:space-between;margin:4px 15px 0;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.problem-bottom{display:flex;align-items:center;gap:20px;margin-top:24px;font-size:24px;font-weight:700;letter-spacing:-.025em}
+.problem-bottom::before{content:"";width:47px;height:4px;background:var(--plasma);border-radius:5px}
+
+/* 03: method */
+.method-slide .lede{max-width:1448px}.pipeline{position:relative;margin-top:27px;height:466px}
+.pipe-top{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;position:relative;z-index:2}
+.pipe-bot{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;position:absolute;left:0;right:0;bottom:0;z-index:2}
+.pipe-card{min-height:198px;padding:22px 23px 18px;position:relative;overflow:hidden}
+.pipe-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--plasma);opacity:.86}
+.pipe-card .ordinal{display:block;font-size:12px;color:#aeb9d0;text-transform:uppercase;font-weight:700;letter-spacing:.13em;margin-bottom:10px}
+.pipe-card .main{font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1.07}
+.pipe-card .main.number{font-size:50px;color:#ffb964}
+.pipe-card .detail{margin-top:11px;font-size:18px;color:#b8c3d9;line-height:1.31}
+.pipe-card .detail strong{color:#f2f4fb}
+.pipe-card .note{margin-top:5px;font-size:14px;color:#8d9ab4}
+.pipe-card.weather{border-color:#785a4c}.pipe-card.weather::before{background:linear-gradient(90deg,#cc4778,#f89540,#f0f921)}
+.pipe-arrow{position:absolute;z-index:3;top:87px;color:#ffb76b;font-size:28px;font-weight:700;text-shadow:0 1px 7px #0a0d17}
+.pipe-arrow.a{left:23.9%}.pipe-arrow.b{left:49.4%}
+.pipe-arrow.c,.pipe-arrow.d{top:auto;bottom:83px}.pipe-arrow.c{left:32.5%}.pipe-arrow.d{left:66.4%}
+.connectors{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+.method-foot{margin-top:17px;color:#929fb9;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+
+/* 04: demo */
+.demo-slide{padding-top:135px;text-align:center}
+.demo-slide .eyebrow{margin-bottom:23px}
+.demo-title{font-size:69px!important}
+.demo-flow{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:43px;position:relative}
+.demo-flow .demo-card{height:320px;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}
+.demo-card svg{width:235px;height:200px;margin-bottom:15px}
+.demo-card h3{font-size:32px;letter-spacing:-.045em}
+.demo-card p{font-size:18px;color:var(--muted);margin-top:8px}
+.demo-arrow{position:absolute;top:139px;z-index:3;color:#ffb377;font-size:39px;font-weight:800}
+.demo-arrow.one{left:32.3%}.demo-arrow.two{left:66.2%}
+.demo-placeholder{font-size:24px!important;line-height:1.45;color:#c0cce1;margin-top:28px!important}
+.cta{display:inline-flex;gap:15px;align-items:center;text-decoration:none;font-weight:800;font-size:23px;letter-spacing:-.015em;margin-top:20px;padding:16px 28px;background:linear-gradient(105deg,#f89540,#f0f921);color:#141525;border-radius:11px;box-shadow:0 9px 43px #f8954024}
+.cta:hover{box-shadow:0 9px 45px #f8954050}
+
+/* 05: results */
+.results-slide{padding-top:106px}
+.results-slide h2{font-size:55px}
+.results-slide .lede{margin-top:11px!important;font-size:22px}
+.results-wrap{display:grid;grid-template-columns:minmax(0,932px) minmax(0,1fr);gap:24px;margin-top:29px}
+.city-panel{padding:22px 22px 18px;min-height:495px}
+.panel-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
+.panel-title h3{font-size:23px;font-weight:750;letter-spacing:-.025em}.panel-title .live{font-size:13px;color:#93bca8;display:flex;gap:8px;align-items:center;font-weight:600;white-space:nowrap}
+.panel-title .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#67d7a0;box-shadow:0 0 12px #67d7a080}
+.city-headers,.city-row{display:grid;grid-template-columns:190px 1.03fr .84fr .89fr 1.13fr;gap:11px;align-items:center}
+.city-headers{font-size:12px;letter-spacing:.035em;font-weight:700;text-transform:uppercase;color:#9ba8be;padding:0 3px 10px;border-bottom:1px solid #3a4560;min-height:36px}
+.city-row{min-height:121px;border-bottom:1px solid #313d56;padding:10px 3px}
+.city-row:last-of-type{border-bottom:0}
+.city-results{height:363px;overflow:auto;scrollbar-width:thin;scrollbar-color:#52647e transparent}
+.city-results:focus-visible{outline:1px solid #ffcf80;outline-offset:2px}
+.city-name{font-size:22px;font-weight:750;letter-spacing:-.03em;line-height:1.15}
+.city-district{font-size:14px;color:#9ca9c0;margin-top:5px;line-height:1.2}
+.city-status{font-size:12px;color:#a8afd0;margin-top:8px;line-height:1.2}
+.city-row.loaded .city-status{color:#86d7ac}
+.metric{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.055em;white-space:nowrap;line-height:1.1}
+.metric.pending{color:#64718c}
+.gap-metric{font-size:41px;color:#ffb467;line-height:1;letter-spacing:-.06em}
+.gap-sub{font-size:11.5px;color:#a7b4c9;white-space:nowrap;margin-top:5px;font-variant-numeric:tabular-nums}
+.gap-track{height:6px;border-radius:4px;overflow:hidden;margin-top:8px;background:#494060;position:relative}
+.gap-fill{height:100%;width:0;background:linear-gradient(90deg,#cc4778,#f89540,#f0f921);border-radius:4px}
+.city-row:not(.loaded) .gap-track{opacity:.32}
+.key-formula{font-size:15px;color:#bac4da;margin-top:14px!important;line-height:1.36}
+.key-formula strong{color:#ffb976}
+.ghi-panel{padding:22px 22px 18px;min-height:495px;overflow:hidden}
+.ghi-panel h3{font-size:23px;letter-spacing:-.03em}
+.ghi-panel .sub{color:#a8b5cd;font-size:14px;margin-top:5px}
+#world-chart{display:block;width:100%;height:360px;margin-top:14px;overflow:visible}
+#world-note{font-size:13px;line-height:1.4;color:#9eaac0}
+#data-foot,.data-foot{font-size:14px;color:#94a2bd;margin-top:15px!important;line-height:1.4}
+.results-source{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.results-source span:last-child{color:#cfb6d2;white-space:nowrap}
+
+/* 06: roadmap */
+.roadmap-grid{display:grid;grid-template-columns:630px 1fr;gap:33px;margin-top:33px}
+.recon-card{padding:27px 28px;position:relative}
+.recon-card .label{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;color:#ffb575;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.recon-card h3{font-size:43px;letter-spacing:-.055em;margin-top:14px}
+.recon-card .recon-sub{font-size:20px;color:#b9c4d8;line-height:1.35;margin-top:8px}
+.recon-card svg{width:100%;height:238px;display:block;margin-top:18px}
+.paper-link{font-size:14px;color:#aebad2;text-decoration:underline;text-underline-offset:3px}
+.roadmap-list{display:flex;flex-direction:column;gap:13px}
+.roadmap-item{display:grid;grid-template-columns:60px 1fr;gap:18px;align-items:center;padding:17px 22px;min-height:108px}
+.roadmap-item .n{color:#ffb467;font-size:34px;font-weight:800;letter-spacing:-.05em}
+.roadmap-item h3{font-size:26px;letter-spacing:-.04em}
+.roadmap-item p{font-size:18px;line-height:1.35;color:#b2bdd2;margin-top:5px}
+.roadmap-foot{font-size:16px;color:#97a4bd;line-height:1.4;margin-top:19px!important}
+
+/* 07: close */
+.close-slide{padding-top:132px;text-align:center}
+.close-slide h2{font-size:76px;line-height:1.06;max-width:1230px;margin:0 auto}
+.close-slide .lede{max-width:1000px;margin:20px auto 0!important;font-size:26px}
+.impact-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:39px;text-align:left}
+.impact{min-height:210px;background:#131b2bee;border:1px solid #35405b;border-top:5px solid var(--accent);border-radius:16px;padding:23px 26px}
+.impact .impact-no{display:inline-block;background:var(--accent);border-radius:8px;padding:8px 11px;color:#101522;font-weight:800;letter-spacing:-.03em;font-size:23px}
+.impact:last-child .impact-no{color:white}.impact h3{margin-top:19px;font-size:31px;line-height:1.1;letter-spacing:-.045em}
+.impact p{color:#b8c4d9;font-size:20px;line-height:1.35;margin-top:11px}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:25px;text-align:left;background:linear-gradient(100deg,#20183d,#202132);border:1px solid #64516f;border-radius:15px;margin-top:27px;padding:21px 29px}
+.ask strong{font-size:29px;letter-spacing:-.04em;color:#ffe28e}
+.ask p{font-size:18px;color:#c1cbe0;margin-top:5px}
+.ask .ask-chip{padding:14px 22px;border-radius:10px;color:#151823;background:linear-gradient(110deg,#f89540,#f0f921);font-size:21px;font-weight:800;white-space:nowrap}
+.close-note{font-size:14px;color:#9aa8c0;margin-top:17px!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="viewport" aria-label="SolarTwin presentation">
+<div id="deck">
+  <header class="chrome"><div class="brand"><span class="brand-mark">☀</span> SolarTwin</div><div id="section-label" class="header-label">Hackathon pitch</div></header>
+
+  <section class="slide title-slide active" data-section="Introduction" aria-label="Slide 1: SolarTwin">
+    <div class="hero">
+      <div class="eyebrow">Shading-aware solar intelligence</div>
+      <h1 aria-label="☀ SolarTwin — every rooftop's true solar potential">
+        <span class="hero-name"><span class="sun" aria-hidden="true">☀</span>SolarTwin</span>
+        <span class="hero-tag">— every rooftop's <span class="gradient-text">true solar potential</span></span>
+      </h1>
+      <p class="hero-desc">A digital twin that turns sunlight, urban geometry and weather into a smarter community solar plan.</p>
+      <div class="badges" aria-label="United Nations Sustainable Development Goals 7, 11 and 13">
+        <div class="sdg s7"><span class="num">7</span><div class="sdg-copy"><small>SDG</small>Clean energy</div></div>
+        <div class="sdg s11"><span class="num">11</span><div class="sdg-copy"><small>SDG</small>Sustainable cities</div></div>
+        <div class="sdg s13"><span class="num">13</span><div class="sdg-copy"><small>SDG</small>Climate action</div></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg id="solar-city" viewBox="0 0 850 712" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="city-aura"><stop stop-color="#a63ce4" stop-opacity=".28"/><stop offset=".7" stop-color="#3a265f" stop-opacity=".15"/><stop offset="1" stop-color="#15162d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="sun-glow"><stop stop-color="#f0f921" stop-opacity=".48"/><stop offset="1" stop-color="#f89540" stop-opacity="0"/></radialGradient>
+          <linearGradient id="base-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202b48"/><stop offset="1" stop-color="#171d33"/></linearGradient>
+          <linearGradient id="orbit-gradient"><stop stop-color="#7e03a8" stop-opacity=".1"/><stop offset=".5" stop-color="#cc4778" stop-opacity=".8"/><stop offset="1" stop-color="#f0f921" stop-opacity=".3"/></linearGradient>
+          <filter id="roof-glow"><feGaussianBlur stdDeviation="2.1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="458" cy="390" rx="392" ry="303" fill="url(#city-aura)"/>
+        <ellipse cx="461" cy="393" rx="358" ry="222" fill="none" stroke="#7384b7" stroke-opacity=".28" stroke-dasharray="5 9" transform="rotate(-24 461 393)"/>
+        <ellipse cx="461" cy="393" rx="375" ry="250" fill="none" stroke="url(#orbit-gradient)" stroke-width="1.5" transform="rotate(-24 461 393)"/>
+        <g id="city-drawing"></g>
+        <g>
+          <circle cx="690" cy="112" r="100" fill="url(#sun-glow)"/>
+          <circle cx="690" cy="112" r="29" fill="#f0f921" stroke="#fff9af" stroke-width="3"/>
+          <g stroke="#fbe887" stroke-width="2" opacity=".8"><path d="M690 67v-15M690 157v15M645 112h-15M735 112h15M659 81l-11-11M721 143l11 11M721 81l11-11M659 143l-11 11"/></g>
+          <path d="M661 144L553 259M680 155L572 270M643 132L535 247" stroke="#ffb36b" stroke-width="2" stroke-dasharray="8 8" opacity=".65"/>
+        </g>
+        <path d="M658 226L722 189h60" stroke="#f7c669" stroke-width="1.5" fill="none" opacity=".85"/>
+        <circle cx="658" cy="226" r="4" fill="#f7c669"/>
+        <text x="785" y="182" text-anchor="end" fill="#f6cd8b" font-size="13" font-weight="700" letter-spacing="1.1">SUNLIT ROOF</text>
+        <path d="M293 381L129 485H62" stroke="#b0a1ee" stroke-width="1.5" fill="none" opacity=".8"/>
+        <circle cx="293" cy="381" r="4" fill="#bd9fe9"/>
+        <text x="58" y="506" fill="#b3a9dc" font-size="13" font-weight="700" letter-spacing="1.1">SHADOW ZONE</text>
+      </svg>
+    </div>
+    <div class="hero-legend">Illustrative solar twin<div class="legend-ramp"></div><div class="legend-ends"><span>Less sunlight</span><span>More sunlight</span></div></div>
+  </section>
+
+  <section class="slide" data-section="The problem" aria-label="Slide 2: The problem" hidden>
+    <div class="eyebrow">The problem</div>
+    <h2>Not every roof is <span class="gradient-text">a sunny roof.</span></h2>
+    <p class="lede">Cities need decentralized clean energy. But the best opportunities are hidden in the shadows.</p>
+    <div class="problem-grid">
+      <div class="problem-notes">
+        <div class="statement glass"><span class="symbol">↗</span><div><strong>Energy needs a local footprint.</strong><p>Rooftops can host generation close to demand.</p></div></div>
+        <div class="statement glass"><span class="symbol">◐</span><div><strong>Neighbours block the sun.</strong><p>Crude, unshaded estimates over-count dense urban cores.</p></div></div>
+        <div class="statement glass"><span class="symbol">?</span><div><strong>Where should money go?</strong><p>Residents and councils need to know which roofs really pay back.</p></div></div>
+      </div>
+      <div class="problem-art glass">
+        <svg viewBox="0 0 840 390" role="img" aria-label="Illustration comparing a naive unshaded rooftop estimate with shadow cast by a tall neighbouring building">
+          <defs>
+            <linearGradient id="shadow" x1="0" x2="1"><stop stop-color="#090c16" stop-opacity=".9"/><stop offset="1" stop-color="#090c16" stop-opacity=".15"/></linearGradient>
+            <pattern id="panels" width="15" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="9" x="1" y="1" fill="#f4d34b" opacity=".8" rx="1"/></pattern>
+            <pattern id="shadedpanels" width="15" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="9" x="1" y="1" fill="#7e03a8" opacity=".7" rx="1"/></pattern>
+          </defs>
+          <line x1="420" y1="30" x2="420" y2="348" stroke="#39465f" stroke-width="1.5" stroke-dasharray="5 7"/>
+          <text x="25" y="34" fill="#aebbd2" font-size="15" letter-spacing="2" font-weight="700">NAIVE ESTIMATE</text>
+          <text x="445" y="34" fill="#ffbb75" font-size="15" letter-spacing="2" font-weight="700">SOLARTWIN MODEL</text>
+          <g stroke="#f3d961" stroke-width="2" opacity=".8">
+            <path d="M70 113l125 100M95 96l125 100M120 80l125 100" stroke-dasharray="7 7"/><path d="M483 113l125 100M508 96l125 100M533 80l125 100" stroke-dasharray="7 7"/>
+          </g>
+          <g fill="#f0f921"><circle cx="72" cy="71" r="22"/><circle cx="485" cy="71" r="22"/></g>
+          <g stroke="#f0f921" stroke-width="1.5" stroke-linecap="round"><path d="M72 37v-10M72 105v10M38 71H28M106 71h10M485 37v-10M485 105v10M451 71h-10M519 71h10"/></g>
+          <path d="M35 319H391M455 319H815" stroke="#62718a" stroke-width="2"/>
+          <g fill="#29354f" stroke="#8290ab" stroke-width="1.3">
+            <rect x="87" y="138" width="69" height="181" rx="2" opacity=".38" stroke-dasharray="5 5"/>
+            <rect x="192" y="244" width="141" height="75" rx="2"/>
+            <rect x="508" y="138" width="69" height="181" rx="2" fill="#47536e"/>
+            <rect x="613" y="244" width="141" height="75" rx="2"/>
+          </g>
+          <g stroke="#b1bdd6" opacity=".38">
+            <path d="M518 163h49m-49 24h49m-49 24h49m-49 24h49m-49 24h49m-49 24h49"/>
+            <path d="M541 143v175"/>
+          </g>
+          <path d="M192 244l22-32h156l-37 32z" fill="#f89540" stroke="#fbd280" stroke-width="1.5"/>
+          <path d="M613 244l22-32h156l-37 32z" fill="#7e03a8" stroke="#bd8cde" stroke-width="1.5"/>
+          <path d="M212 219h145l-26 21H198z" fill="url(#panels)"/>
+          <path d="M633 219h145l-26 21H619z" fill="url(#shadedpanels)"/>
+          <path d="M577 138L769 292L815 319H577Z" fill="url(#shadow)"/>
+          <path d="M577 138L770 292" stroke="#cc4778" stroke-width="2" stroke-dasharray="6 5"/>
+          <path d="M288 199v-38h88" fill="none" stroke="#f6c967" stroke-width="1.5"/>
+          <text x="380" y="155" fill="#f5d387" text-anchor="end" font-size="16" font-weight="700">Full sun assumed</text>
+          <path d="M712 224v-58h84" fill="none" stroke="#e28fce" stroke-width="1.5"/>
+          <text x="808" y="159" fill="#e2a2d6" text-anchor="end" font-size="16" font-weight="700">Direct sun blocked</text>
+          <text x="216" y="354" fill="#d2dbea" font-size="20" text-anchor="middle" font-weight="700">Unshaded potential</text>
+          <text x="637" y="354" fill="#f6b16e" font-size="20" text-anchor="middle" font-weight="700">Geometry-aware yield</text>
+          <text x="420" y="384" text-anchor="middle" font-size="12" fill="#98a8c4" letter-spacing="1">SCHEMATIC · NOT TO SCALE</text>
+        </svg>
+        <div class="diagram-label"><span>Assume sunlight</span><span>Model sunlight</span></div>
+      </div>
+    </div>
+    <div class="problem-bottom">The missing variable is <span class="gradient-text">the local horizon.</span></div>
+  </section>
+
+  <section class="slide method-slide" data-section="How it works" aria-label="Slide 3: How it works" hidden>
+    <div class="eyebrow">The method</div>
+    <h2>From street geometry <span class="gradient-text">to solar decisions.</span></h2>
+    <p class="lede">Physics-based, weather-aware, pixel-level modeling — then aggregate to investment-ready rooftops.</p>
+    <div class="pipeline">
+      <svg class="connectors" viewBox="0 0 1448 466" role="img" aria-label="Geometry branch and hourly weather merge into annual rooftop irradiance, followed by building aggregation and community planner">
+        <defs><marker id="arrow-head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#f89540"/></marker></defs>
+        <path d="M908 198v10Q908 224 892 224H252Q235 224 235 240v28" fill="none" stroke="#cc4778" stroke-width="2.5" stroke-opacity=".85" marker-end="url(#arrow-head)"/>
+        <path d="M1277 198v17Q1277 237 1256 237H276Q261 237 261 253v15" fill="none" stroke="#f89540" stroke-width="2.5" stroke-opacity=".78" marker-end="url(#arrow-head)"/>
+        <text x="502" y="214" fill="#c5a3d8" font-size="13" font-weight="650">HORIZON + SKY VIEW</text>
+        <text x="1060" y="227" fill="#f2be8b" font-size="13" font-weight="650">HOURLY WEATHER</text>
+      </svg>
+      <div class="pipe-top">
+        <article class="pipe-card glass"><span class="ordinal">01 · Open data</span><div class="main">OpenStreetMap</div><div class="detail">Building footprints<br>Heights / levels / defaults</div></article>
+        <article class="pipe-card glass"><span class="ordinal">02 · Rasterize</span><div class="main number"><span id="engine-res">2</span> m</div><div class="detail"><strong>Digital surface model</strong><br>Per-pixel rooftop height</div></article>
+        <article class="pipe-card glass"><span class="ordinal">03 · Ray-march</span><div class="main number"><span id="engine-az">64</span> × <span id="engine-steps">71</span></div><div class="detail">Azimuths × distance steps<br><strong>Up to <span id="engine-max">600</span> m</strong> search radius</div></article>
+        <article class="pipe-card weather glass"><span class="ordinal">04 · Independent weather input</span><div class="main number"><span id="engine-hours">8,760</span> h</div><div class="detail"><strong>Open-Meteo ERA5 · 2025</strong><br>Direct normal + diffuse</div></article>
+      </div>
+      <span class="pipe-arrow a" aria-hidden="true">→</span><span class="pipe-arrow b" aria-hidden="true">→</span>
+      <div class="pipe-bot">
+        <article class="pipe-card glass"><span class="ordinal">05 · Integrate</span><div class="main">Annual irradiance</div><div class="detail"><strong>DNI × sin(sun elevation) × visibility<br>+ DHI × sky-view factor</strong></div><div class="note">Sun/horizon visibility · flat roof · kWh/m²</div></article>
+        <article class="pipe-card glass"><span class="ordinal">06 · Aggregate</span><div class="main">Building-level PV</div><div class="detail"><strong>kWp · annual MWh · payback · CO₂</strong><br>Screen low-yield pixels; model usable area</div></article>
+        <article class="pipe-card glass"><span class="ordinal">07 · Decide</span><div class="main">Community planner</div><div class="detail">Greedy ROI: select short-payback<br>roofs within a shared budget.</div></article>
+      </div>
+      <span class="pipe-arrow c" aria-hidden="true">→</span><span class="pipe-arrow d" aria-hidden="true">→</span>
+    </div>
+    <div class="method-foot"><span>Engine defaults: 2 m · 64 azimuths · 71 distance steps (adaptive sampling).</span><span id="engine-source">Source: engine/solartwin.py</span></div>
+  </section>
+
+  <section class="slide demo-slide" data-section="Live demo" aria-label="Slide 4: Live demo" hidden>
+    <div class="eyebrow">Live walkthrough</div>
+    <h2 class="demo-title">From planet to <span class="gradient-text">one rooftop.</span></h2>
+    <div class="demo-flow">
+      <article class="demo-card glass">
+        <svg viewBox="0 0 240 200" aria-hidden="true">
+          <defs><radialGradient id="globe" cx=".35" cy=".3"><stop stop-color="#324d77"/><stop offset="1" stop-color="#121b35"/></radialGradient></defs>
+          <circle cx="120" cy="96" r="81" fill="url(#globe)" stroke="#6c80b4" stroke-width="1.7"/>
+          <g fill="none" stroke="#6b7dab" opacity=".6"><ellipse cx="120" cy="96" rx="38" ry="81"/><ellipse cx="120" cy="96" rx="65" ry="81"/><ellipse cx="120" cy="96" rx="81" ry="32"/><path d="M39 96h162M52 55q68 35 136 0M52 138q68-35 136 0"/></g>
+          <g fill="#f89540"><path d="M55 60l20-21 29 4 9 15-14 13 11 12-17 21-13-8-8-23z"/><path d="M101 113l22 15-13 30-10 7-6-22z"/><path d="M138 51l15-11 27 15 16 23-21 14-19-8-11 25-16-25 9-15z"/><path d="M165 137l17-7 14 14-5 9-22-1z"/></g>
+          <g fill="#f0f921"><circle cx="100" cy="66" r="4"/><circle cx="152" cy="67" r="4"/><circle cx="181" cy="81" r="4"/></g>
+          <ellipse cx="120" cy="96" rx="104" ry="90" fill="none" stroke="#cc4778" stroke-opacity=".45" stroke-dasharray="4 7" transform="rotate(-21 120 96)"/>
+        </svg>
+        <h3>Globe</h3><p>Explore climate-level solar resource.</p>
+      </article>
+      <article class="demo-card glass">
+        <svg viewBox="0 0 240 200" aria-hidden="true">
+          <path d="M15 141l112-56 99 48-112 58z" fill="#25324d" stroke="#7d8eb3" stroke-width="1.4"/>
+          <g stroke="#343f62" stroke-width="2"><path d="M46 125l99 48M79 109l98 47M113 93l100 48M37 152l113-56M70 168l113-56"/></g>
+          <g stroke="#11182c" stroke-width="1.5"><path d="M42 120l25-12 23 12-25 13z" fill="#cc4778"/><path d="M42 120v22l23 13v-22z" fill="#714c81"/><path d="M65 133l25-13v22l-25 13z" fill="#483861"/>
+          <path d="M74 79l32-16 27 14-32 17z" fill="#f89540"/><path d="M74 79v49l27 14V94z" fill="#665a8e"/><path d="M101 94l32-17v49l-32 16z" fill="#3e405e"/>
+          <path d="M122 44l33-16 28 14-33 17z" fill="#f0f921"/><path d="M122 44v67l28 15V59z" fill="#6e6397"/><path d="M150 59l33-17v67l-33 17z" fill="#3a3b5d"/>
+          <path d="M145 122l30-15 24 12-29 16z" fill="#7e03a8"/><path d="M145 122v27l25 12v-26z" fill="#5f487c"/><path d="M170 135l29-16v27l-29 15z" fill="#3b345b"/></g>
+          <circle cx="155" cy="43" r="23" fill="none" stroke="#f0f921" stroke-opacity=".7" stroke-width="2"/>
+        </svg>
+        <h3>City digital twin</h3><p>Inspect roofs, yield and payback.</p>
+      </article>
+      <article class="demo-card glass">
+        <svg id="splat-demo" viewBox="0 0 240 200" aria-hidden="true">
+          <path d="M18 145l101-55 104 51-103 54z" fill="#151d32" stroke="#475674" stroke-dasharray="4 5"/>
+          <g id="splat-points"></g>
+          <path d="M21 25v-7h25M219 25v-7h-25M21 175v7h25M219 175v7h-25" fill="none" stroke="#96aacd" stroke-width="2"/>
+        </svg>
+        <h3>Gaussian twin</h3><p>Explore the irradiance point view.</p>
+      </article>
+      <div class="demo-arrow one" aria-hidden="true">→</div><div class="demo-arrow two" aria-hidden="true">→</div>
+    </div>
+    <p class="demo-placeholder">→ live demo: globe → New York digital twin → Gaussian twin</p>
+    <a class="cta" href="../web/" target="_blank" rel="noopener">Open live demo <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="slide results-slide" data-section="Results" aria-label="Slide 5: Results and shading reality check" hidden>
+    <div class="eyebrow">Live results · 2025 weather</div>
+    <h2>Shading changes <span class="gradient-text">the investment case.</span></h2>
+    <p class="lede">Compare modeled rooftop PV against the naive unshaded baseline. These are district totals, not whole cities.</p>
+    <div class="results-wrap">
+      <div class="city-panel glass">
+        <div class="panel-title"><h3>Shading reality check</h3><span class="live" id="live-status">Reading engine outputs</span></div>
+        <div class="city-headers"><div>City district</div><div>Annual MWh</div><div>Homes equiv.</div><div>tCO₂ / yr</div><div>PV gap vs naive</div></div>
+        <div id="city-results" class="city-results" tabindex="0" aria-label="Published district results"></div>
+        <template id="city-row-template">
+        <div class="city-row">
+          <div><div class="city-name">—</div><div class="city-district">—</div><div class="city-status">Awaiting engine output</div></div>
+          <div class="metric pending" data-field="annual_mwh">—</div>
+          <div class="metric pending" data-field="homes_powered">—</div>
+          <div class="metric pending" data-field="co2_t">—</div>
+          <div><div class="metric gap-metric pending" data-field="gap">—</div><div class="gap-sub" data-field="baseline">— MWh naive</div><div class="gap-track"><div class="gap-fill"></div></div></div>
+        </div>
+        </template>
+        <p class="key-formula"><strong>PV gap</strong> = 1 − annual_mwh / unshaded_mwh · includes shading and the low-yield roof screening rule.</p>
+      </div>
+      <div class="ghi-panel glass">
+        <h3>Global solar resource</h3>
+        <p class="sub">Global horizontal irradiance · kWh/m²/yr</p>
+        <svg id="world-chart" viewBox="0 0 442 357" role="img" aria-label="Top and bottom cities by archived 2025 global horizontal irradiance">
+          <text x="221" y="165" text-anchor="middle" fill="#9eabc4" font-size="17">Loading world.json…</text>
+        </svg>
+        <p id="world-note">City GHI is not roof-level PV output.</p>
+      </div>
+    </div>
+    <div class="results-source"><p id="data-foot">Sources: data/*_meta.json and data/world.json · Live refresh. Homes and CO₂ are modeled equivalents, not measured outcomes.</p><p class="data-foot" aria-hidden="true"><span>Missing outputs stay blank.</span></p></div>
+  </section>
+
+  <section class="slide" data-section="Roadmap" aria-label="Slide 6: Roadmap" hidden>
+    <div class="eyebrow">What's next</div>
+    <h2>From roof blocks <span class="gradient-text">to real geometry.</span></h2>
+    <p class="lede">Move beyond OSM flat-roof approximations with image-based reconstruction.</p>
+    <div class="roadmap-grid">
+      <div class="recon-card glass">
+        <div class="label"><span>Next-generation twin</span><span>Research roadmap</span></div>
+        <h3>CityGaussian V2</h3>
+        <p class="recon-sub">ICLR 2025 · 2D Gaussian Splatting–based, geometry-accurate large-scale reconstruction.</p>
+        <svg viewBox="0 0 570 235" role="img" aria-label="Illustrative transition from extruded OSM building blocks to multi-view reconstructed roof mesh">
+          <g transform="translate(0 7)">
+            <path d="M16 134l118-59 122 60-118 64z" fill="#25314b" stroke="#64779a"/>
+            <g stroke="#171a30" stroke-width="1.5"><path d="M45 63l63-32 62 32-63 33z" fill="#f89540"/><path d="M45 63v75l62 31V96z" fill="#5d5178"/><path d="M107 96l63-33v74l-63 32z" fill="#42445f"/>
+            <path d="M153 114l33-17 33 17-33 17z" fill="#cc4778"/><path d="M153 114v35l33 18v-36z" fill="#72517a"/><path d="M186 131l33-17v35l-33 18z" fill="#443a60"/></g>
+            <text x="137" y="216" fill="#b5c0d6" text-anchor="middle" font-size="15" font-weight="700">Today · flat DSM</text>
+          </g>
+          <text x="286" y="110" text-anchor="middle" fill="#f89540" font-size="35" font-weight="700">→</text>
+          <g transform="translate(307 7)">
+            <path d="M0 134l113-59 122 60-118 64z" fill="#25314b" stroke="#64779a"/>
+            <g stroke="#ebc498" stroke-width="1.2" stroke-linejoin="round">
+              <path d="M31 78l59-31 59 31-60 31z" fill="#be5d85" stroke="#ca91ac"/>
+              <path d="M31 78v58l58 32v-59z" fill="#564c76" stroke="#9e8aba"/><path d="M89 109l60-31v58l-60 32z" fill="#393e62" stroke="#8c86ad"/>
+              <path d="M31 78L90 20l29 15 30 43-60 31z" fill="#f89540"/>
+              <path d="M90 20l29 15-59 59-29-16z" fill="#f0cf55"/>
+              <path d="M31 78l59-18 59 18M60 94l30-34 29-25M89 109l1-49M89 109L119 35M31 78l29 16m60-1l-30-33" fill="none" stroke="#e7a989"/>
+              <path d="M106 63v-14l12-6 10 5v15l-12 6z" fill="#413658" stroke="#d6a7cb"/>
+              <path d="M160 118l31-18 25 15-30 18z" fill="#67a37d" stroke="#a1d5aa"/>
+              <path d="M160 118l-4-21 13-20 23-5 20 16 4 27-30 18z" fill="#3F7E44" stroke="#a1d5aa"/>
+              <path d="M156 97l36-25-6 61 26-45M160 118l52-30" fill="none" stroke="#7fc392"/>
+            </g>
+            <text x="116" y="216" fill="#f3c883" text-anchor="middle" font-size="15" font-weight="700">Next · roof + tree mesh</text>
+          </g>
+        </svg>
+        <a class="paper-link" href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d218ec74edbfc494fa7d7a253951c603-Abstract-Conference.html" target="_blank" rel="noopener">Liu et al. · CityGaussianV2, ICLR 2025 ↗</a>
+      </div>
+      <div class="roadmap-list">
+        <article class="roadmap-item glass"><div class="n">01</div><div><h3>Mesh-accurate shading</h3><p>Drone / phone imagery → real roof tilt, trees and rooftop equipment.</p></div></article>
+        <article class="roadmap-item glass"><div class="n">02</div><div><h3>Smarter panel placement</h3><p>Tilt- and orientation-aware layout, capacity and yield.</p></div></article>
+        <article class="roadmap-item glass"><div class="n">03</div><div><h3>Local economics</h3><p>Utility tariff and grid-carbon APIs for local payback and avoided emissions.</p></div></article>
+        <article class="roadmap-item glass"><div class="n">04</div><div><h3>Planning export</h3><p>Share prioritized solar portfolios with city-council workflows.</p></div></article>
+      </div>
+    </div>
+    <p class="roadmap-foot">Today’s Gaussian view is an irradiance point export from the DSM; image-trained reconstruction and mesh ray tracing are future work.</p>
+  </section>
+
+  <section class="slide close-slide" data-section="Impact & ask" aria-label="Slide 7: Impact and ask" hidden>
+    <div class="eyebrow">Impact &amp; ask</div>
+    <h2>Make every city's rooftops<br><span class="gradient-text">part of its energy plan.</span></h2>
+    <p class="lede">Open data. Transparent solar physics. Designed for any city district, in minutes.</p>
+    <div class="impact-cards">
+      <article class="impact" style="--accent:var(--sdg7)"><span class="impact-no">SDG 7.2</span><h3>More renewable energy.</h3><p>Find high-yield roofs to expand the renewable share.</p></article>
+      <article class="impact" style="--accent:var(--sdg11)"><span class="impact-no">SDG 11.6</span><h3>Cleaner urban energy.</h3><p>Help cities reduce environmental impact through local clean generation.</p></article>
+      <article class="impact" style="--accent:var(--sdg13)"><span class="impact-no">SDG 13.2</span><h3>Climate-aware planning.</h3><p>Bring rooftop solar options into practical climate action plans.</p></article>
+    </div>
+    <div class="ask"><div><strong>Bring us a district, a budget, and a planning partner.</strong><p>Let's turn the next city's rooftops into a community solar portfolio.</p></div><span class="ask-chip">Pilot with SolarTwin ☀</span></div>
+    <p class="close-note">New districts require configured boundaries and available OSM/weather data; runtime depends on coverage and hardware.</p>
+  </section>
+
+  <footer class="nav" aria-label="Slide navigation">
+    <div class="nav-brand"><span class="line"></span> Rooftop solar intelligence</div>
+    <div class="dots" id="dots"></div>
+    <div class="nav-right"><span class="hint">← → Navigate · F Fullscreen</span><button class="nav-btn" id="prev" title="Previous slide" aria-label="Previous slide">←</button><button class="nav-btn" id="next" title="Next slide" aria-label="Next slide">→</button><button class="nav-btn" id="fullscreen" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6m-6 12h6v-6M3 15v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="slide-count" aria-live="polite">01 / 07</span></div>
+  </footer>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const slides = [...document.querySelectorAll('.slide')];
+const deck = $('deck');
+let current = 0;
+function resize() {
+  deck.style.setProperty('--scale', Math.min(innerWidth / 1600, innerHeight / 900));
+}
+addEventListener('resize', resize);
+document.addEventListener('fullscreenchange', resize);
+resize();
+const dots = slides.map((slide, i) => {
+  const dot = document.createElement('button');
+  dot.className = 'dot';
+  dot.title = 'Slide ' + (i+1) + ': ' + slide.dataset.section;
+  dot.setAttribute('aria-label', dot.title);
+  dot.addEventListener('click', () => showSlide(i));
+  $('dots').append(dot);
+  return dot;
+});
+function showSlide(i, updateHash=true) {
+  current = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((slide, n) => {
+    const active = n === current;
+    slide.classList.toggle('active', active);
+    slide.hidden = !active;
+    slide.setAttribute('aria-hidden', String(!active));
+    dots[n].classList.toggle('active', active);
+    dots[n].setAttribute('aria-current', active ? 'step' : 'false');
+  });
+  $('section-label').textContent = slides[current].dataset.section;
+  $('slide-count').textContent = String(current+1).padStart(2,'0') + ' / ' + String(slides.length).padStart(2,'0');
+  $('prev').disabled = current === 0;
+  $('next').disabled = current === slides.length-1;
+  if (updateHash) history.replaceState(null, '', '#'+(current+1));
+  if (current === 4) refreshData();
+}
+$('prev').addEventListener('click', () => showSlide(current-1));
+$('next').addEventListener('click', () => showSlide(current+1));
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+  } catch(e) { console.warn('Fullscreen unavailable:', e.message); }
+}
+$('fullscreen').addEventListener('click', toggleFullscreen);
+addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,textarea,[contenteditable]')) return;
+  if (['ArrowRight','PageDown'].includes(e.key)) {e.preventDefault();showSlide(current+1);}
+  else if (['ArrowLeft','PageUp'].includes(e.key)) {e.preventDefault();showSlide(current-1);}
+  else if (e.key === ' ' && !e.target.matches('a,button')) {e.preventDefault();showSlide(current+1);}
+  else if (e.key === 'Home') {e.preventDefault();showSlide(0);}
+  else if (e.key === 'End') {e.preventDefault();showSlide(slides.length-1);}
+  else if (e.key.toLowerCase() === 'f') {e.preventDefault();toggleFullscreen();}
+});
+addEventListener('hashchange', () => {
+  const n = Number(location.hash.slice(1));
+  if (Number.isInteger(n) && n>=1 && n<=slides.length) showSlide(n-1,false);
+});
+
+/* Honest live results: only values from the engine JSON, or a placeholder.
+   The "PV gap" is the total portfolio reduction, not the distinct
+   area-weighted irradiance-only avg_shade_loss field. */
+let cities = [];
+const loaded = new Map();
+const finite = n => typeof n === 'number' && Number.isFinite(n);
+const format = (n, frac=0) => finite(n) ?
+  n.toLocaleString('en-US',{maximumFractionDigits:frac,minimumFractionDigits:0}) : '—';
+const dataRoot = '../data/';
+let dataBusy = false;
+let worldLoaded = false;
+async function getJSON(name) {
+  const result = await fetch(dataRoot+name, {cache:'no-store'});
+  if (!result.ok) return null;
+  return result.json();
+}
+function setMetric(row, field, value, frac=0) {
+  const el = row.querySelector('[data-field="'+field+'"]');
+  el.textContent = format(value, frac);
+  el.classList.toggle('pending', !finite(value));
+}
+function renderCity(city, meta) {
+  const totals = meta && meta.totals;
+  if (!totals || !finite(totals.annual_mwh) || !finite(totals.unshaded_mwh)) return false;
+  const row = $('result-'+city);
+  if (!row) return false;
+  const [name,...district] = String(meta.name || city).split('·');
+  row.querySelector('.city-name').textContent=name.trim();
+  row.querySelector('.city-district').textContent=district.join('·').trim();
+  setMetric(row,'annual_mwh',totals.annual_mwh,1);
+  setMetric(row,'homes_powered',totals.homes_powered);
+  setMetric(row,'co2_t',totals.co2_t);
+  const gap = totals.unshaded_mwh > 0 ? 100 * (1 - totals.annual_mwh/totals.unshaded_mwh) : null;
+  const gapEl = row.querySelector('[data-field="gap"]');
+  gapEl.textContent = finite(gap) ? format(gap,1)+'%' : '—';
+  gapEl.classList.toggle('pending',!finite(gap));
+  row.querySelector('[data-field="baseline"]').textContent = format(totals.unshaded_mwh,1)+' MWh naive';
+  row.querySelector('.gap-fill').style.width = finite(gap) ? Math.max(0,Math.min(100,gap))+'%' : '0%';
+  row.querySelector('.gap-track').title = finite(gap) ? format(gap,1)+'% less annual PV than the naive baseline' : 'No valid baseline';
+  row.querySelector('.city-status').textContent = 'Engine output loaded';
+  row.classList.add('loaded');
+  loaded.set(city,meta);
+  return true;
+}
+function renderEngine() {
+  const meta = loaded.get('nyc') || [...loaded.values()][0];
+  if (!meta || !meta.engine) return;
+  const e = meta.engine;
+  for (const [target,field] of [['engine-res','res_m'],['engine-az','n_azimuth'],['engine-steps','n_ray_steps'],['engine-max','max_ray_m'],['engine-hours','hours']]) {
+    if (finite(e[field])) $(target).textContent = format(e[field],2);
+  }
+  $('engine-source').textContent = 'Shown above: '+meta.id+'_meta.json run';
+}
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgEl(name, attributes={}, txt) {
+  const node=document.createElementNS(SVG_NS,name);
+  for (const [k,v] of Object.entries(attributes)) node.setAttribute(k,v);
+  if (txt !== undefined) node.textContent=txt;
+  return node;
+}
+function renderWorld(data) {
+  if (!Array.isArray(data)) return;
+  const ranked = data.filter(c=>typeof c.name==='string' && finite(c.ghi_kwh_m2) && c.ghi_kwh_m2>=0).sort((a,b)=>b.ghi_kwh_m2-a.ghi_kwh_m2);
+  if (!ranked.length) return;
+  const chart=$('world-chart');
+  chart.replaceChildren();
+  const n=Math.min(3,Math.floor(ranked.length/2));
+  const max=ranked[0].ghi_kwh_m2 || 1;
+  const defs=svgEl('defs');
+  const grad=svgEl('linearGradient',{id:'ghi-top',x1:'0%',x2:'100%'});
+  [['0%','#cc4778'],['65%','#f89540'],['100%','#f0f921']].forEach(([offset,color])=>grad.append(svgEl('stop',{offset,'stop-color':color})));
+  const low=svgEl('linearGradient',{id:'ghi-low',x1:'0%',x2:'100%'});
+  [['0%','#0d0887'],['100%','#9b4fbe']].forEach(([offset,color])=>low.append(svgEl('stop',{offset,'stop-color':color})));
+  defs.append(grad,low);chart.append(defs);
+  const textNode=(x,y,t,opts={})=>svgEl('text',{x,y,fill:'#d9e1f0','font-size':15,...opts},t);
+  function block(rows,y,label,fill) {
+    chart.append(textNode(0,y,label,{'font-size':13,'font-weight':700,'letter-spacing':1.3,fill:'#aab9d0'}));
+    for (const [i,c] of rows.entries()) {
+      const ty=y+26+i*49;
+      chart.append(textNode(0,ty,c.name,{'font-weight':600}),textNode(442,ty,format(c.ghi_kwh_m2),{'text-anchor':'end','font-size':16,'font-weight':750}));
+      chart.append(svgEl('rect',{x:0,y:ty+8,width:442,height:9,rx:4.5,fill:'#2c374e'}),svgEl('rect',{x:0,y:ty+8,width:Math.max(1,442*c.ghi_kwh_m2/max),height:9,rx:4.5,fill}));
+    }
+  }
+  if (n) {
+    block(ranked.slice(0,n),15,'HIGHEST GHI','url(#ghi-top)');
+    block(ranked.slice(-n),195,'LOWEST GHI','url(#ghi-low)');
+  } else block(ranked,15,'AVAILABLE CITY','url(#ghi-top)');
+  $('world-note').textContent = 'Among '+format(ranked.length)+' cities in world.json · 2025 GHI, not rooftop PV yield.';
+  worldLoaded=true;
+}
+async function refreshData() {
+  if (dataBusy) return;
+  dataBusy=true;
+  try {
+    const manifest = await getJSON('cities.json').catch(()=>null);
+    if(Array.isArray(manifest)){
+      const entries=manifest.map(c=>typeof c==='string'?{id:c,name:c}:c).filter(c=>c&&/^[a-zA-Z0-9_-]+$/.test(c.id));
+      const next=entries.map(c=>c.id);
+      if(next.join(',')!==cities.join(',')){
+        cities=next;
+        $('city-results').replaceChildren(...entries.map(c=>{
+          const row=$('city-row-template').content.firstElementChild.cloneNode(true);
+          row.id='result-'+c.id;row.dataset.city=c.id;
+          const [name,...district]=String(c.name||c.id).split('·');
+          row.querySelector('.city-name').textContent=name.trim();
+          row.querySelector('.city-district').textContent=district.join('·').trim();
+          return row;
+        }));
+        for(const id of [...loaded.keys()])if(!cities.includes(id))loaded.delete(id);
+      }
+    }
+    await Promise.all(cities.map(async city=>{
+      try {const meta=await getJSON(city+'_meta.json');if (meta) renderCity(city,meta);}
+      catch(e) {/* A file may be in the middle of being written. Retry shortly. */}
+    }).concat([getJSON('world.json').then(world=>{if(world)renderWorld(world);}).catch(()=>{})]));
+    renderEngine();
+    $('live-status').textContent = loaded.size+' / '+cities.length+' city twins ready'+(cities.length>3?' · scroll for all':'');
+    if (!worldLoaded) $('world-note').textContent='Awaiting world.json · city GHI is not rooftop PV output.';
+  } finally {dataBusy=false;}
+}
+const requested=Number(location.hash.slice(1));
+showSlide(Number.isInteger(requested)&&requested>=1&&requested<=slides.length?requested-1:0,false);
+refreshData();
+setInterval(refreshData,12000);
+
+/* Decorative isometric artwork, intentionally schematic, not a measured city. */
+function drawCity() {
+  const root=$('city-drawing');
+  const iso=(x,y,z=0)=>[442+(x-y)*2.37,378+(x+y)*1.16-z*1.78];
+  const poly=(pts,attr)=>svgEl('polygon',{points:pts.map(([x,y,z])=>iso(x,y,z).join(',')).join(' '),...attr});
+  const line=(a,b,attr)=>{const [x1,y1]=iso(...a),[x2,y2]=iso(...b);return svgEl('line',{x1,y1,x2,y2,...attr});};
+  const base=[[-70,-70,0],[70,-70,0],[70,70,0],[-70,70,0]];
+  root.append(poly(base.map(p=>[p[0],p[1],-9]),{fill:'#111529',stroke:'#4a527a','stroke-width':1.5}));
+  root.append(poly([base[1],base[2],[70,70,-9],[70,-70,-9]],{fill:'#222847',stroke:'#505b83','stroke-width':1}));
+  root.append(poly([base[2],base[3],[-70,70,-9],[70,70,-9]],{fill:'#20263e',stroke:'#3e496f','stroke-width':1}));
+  root.append(poly(base,{fill:'url(#base-fill)',stroke:'#7d85ac','stroke-width':1.8}));
+  for(let i=-60;i<=60;i+=20){
+    root.append(line([i,-70,0],[i,70,0],{stroke:'#66769e','stroke-opacity':.24,'stroke-width':1.2}),
+                line([-70,i,0],[70,i,0],{stroke:'#66769e','stroke-opacity':.24,'stroke-width':1.2}));
+  }
+  const colors=['#0d0887','#7e03a8','#cc4778','#f89540','#f0f921'];
+  // Architectural silhouettes and roof colors are decorative, not statistical.
+  const blocks=[
+    [-59,-58,25,22,27,2],[-28,-59,19,24,67,4],[-3,-59,27,23,41,3],[30,-59,25,21,82,4],
+    [-60,-28,23,24,49,3],[-28,-28,21,21,36,1],[-3,-29,26,23,101,4],[31,-30,25,23,42,2],
+    [-58,3,23,23,20,0],[-28,3,21,25,59,3],[-2,3,25,22,28,1],[31,3,24,25,53,3],
+    [-59,35,23,22,32,2],[-27,35,20,22,17,0],[-2,34,24,23,47,2],[30,35,25,22,26,1]
+  ];
+  for(const [x,y,w,d,h,k] of blocks.sort((a,b)=>a[0]+a[1]-b[0]-b[1])) {
+    const top=[[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]];
+    root.append(poly([top[1],top[2],[x+w,y+d,0],[x+w,y,0]],{fill:'#42405b',stroke:'#1c2036','stroke-width':1.8}));
+    root.append(poly([top[2],top[3],[x,y+d,0],[x+w,y+d,0]],{fill:'#262e4b',stroke:'#171e39','stroke-width':1.6}));
+    for(let z=7;z<h-5;z+=8) {
+      root.append(line([x+w,y+2,z],[x+w,y+d-2,z],{stroke:'#8790b2','stroke-opacity':.24,'stroke-width':.85}),
+                  line([x+2,y+d,z],[x+w-2,y+d,z],{stroke:'#6a7eac','stroke-opacity':.22,'stroke-width':.85}));
+    }
+    root.append(poly(top,{fill:colors[k],stroke:k===4?'#f6fbc3':'#dfaccc','stroke-opacity':.85,'stroke-width':1.2,'fill-opacity':.97}));
+    for(let q=x+4;q<x+w-2;q+=5) root.append(line([q,y+2,h+.05],[q,y+d-2,h+.05],{stroke:'#f5d2d2','stroke-opacity':.34,'stroke-width':.75}));
+    for(let q=y+4;q<y+d-2;q+=5) root.append(line([x+2,q,h+.05],[x+w-2,q,h+.05],{stroke:'#f5d2d2','stroke-opacity':.30,'stroke-width':.75}));
+  }
+  const splats=$('splat-points');
+  const buildings=[[-33,-23,21,20,38,'#f89540'],[-7,-20,21,20,64,'#f0f921'],[17,-14,22,21,45,'#cc4778'],[-20,5,22,23,23,'#7e03a8'],[9,12,26,20,30,'#cc4778']];
+  const sp=(x,y,z)=>[117+(x-y)*1.57,118+(x+y)*.8-z*1.2];
+  for(const [x,y,w,d,h,c] of buildings) {
+    for(let i=0;i<=w;i+=3.4) for(let j=0;j<=d;j+=3.4) {
+      const [cx,cy]=sp(x+i,y+j,h);splats.append(svgEl('circle',{cx,cy,r:1.85,fill:c,opacity:.8}));
+    }
+    for(let z=0;z<=h;z+=4.5) for(let i=0;i<=w;i+=4.5) {
+      const [cx,cy]=sp(x+i,y+d,z);splats.append(svgEl('circle',{cx,cy,r:1.3,fill:'#8290b1',opacity:.45}));
+    }
+    for(let z=0;z<=h;z+=4.5) for(let j=0;j<=d;j+=4.5) {
+      const [cx,cy]=sp(x+w,y+j,z);splats.append(svgEl('circle',{cx,cy,r:1.25,fill:'#a68dbe',opacity:.46}));
+    }
+  }
+}
+drawCity();
+</script>
+</body>
+</html>

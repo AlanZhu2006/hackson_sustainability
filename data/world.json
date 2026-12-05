@@ -1,0 +1,731 @@
+[
+ {
+  "name": "Antofagasta",
+  "country": "Chile",
+  "lat": -23.65,
+  "lon": -70.4,
+  "ghi_kwh_m2": 2318,
+  "pv_kwh_kwp": 2077,
+  "twin": null
+ },
+ {
+  "name": "Khartoum",
+  "country": "Sudan",
+  "lat": 15.5,
+  "lon": 32.56,
+  "ghi_kwh_m2": 2293,
+  "pv_kwh_kwp": 2054,
+  "twin": null
+ },
+ {
+  "name": "Mexico City",
+  "country": "Mexico",
+  "lat": 19.433,
+  "lon": -99.133,
+  "ghi_kwh_m2": 2263,
+  "pv_kwh_kwp": 2027,
+  "twin": "mexicocity"
+ },
+ {
+  "name": "Alice Springs",
+  "country": "Australia",
+  "lat": -23.698,
+  "lon": 133.881,
+  "ghi_kwh_m2": 2232,
+  "pv_kwh_kwp": 2000,
+  "twin": null
+ },
+ {
+  "name": "Nairobi",
+  "country": "Kenya",
+  "lat": -1.286,
+  "lon": 36.817,
+  "ghi_kwh_m2": 2182,
+  "pv_kwh_kwp": 1955,
+  "twin": null
+ },
+ {
+  "name": "Lima",
+  "country": "Peru",
+  "lat": -12.046,
+  "lon": -77.043,
+  "ghi_kwh_m2": 2168,
+  "pv_kwh_kwp": 1942,
+  "twin": null
+ },
+ {
+  "name": "Addis Ababa",
+  "country": "Ethiopia",
+  "lat": 9.03,
+  "lon": 38.74,
+  "ghi_kwh_m2": 2157,
+  "pv_kwh_kwp": 1933,
+  "twin": null
+ },
+ {
+  "name": "Riyadh",
+  "country": "Saudi Arabia",
+  "lat": 24.713,
+  "lon": 46.675,
+  "ghi_kwh_m2": 2125,
+  "pv_kwh_kwp": 1904,
+  "twin": null
+ },
+ {
+  "name": "Dar es Salaam",
+  "country": "Tanzania",
+  "lat": -6.792,
+  "lon": 39.208,
+  "ghi_kwh_m2": 2116,
+  "pv_kwh_kwp": 1896,
+  "twin": null
+ },
+ {
+  "name": "Honolulu",
+  "country": "USA",
+  "lat": 21.307,
+  "lon": -157.858,
+  "ghi_kwh_m2": 2110,
+  "pv_kwh_kwp": 1890,
+  "twin": null
+ },
+ {
+  "name": "Dubai",
+  "country": "UAE",
+  "lat": 25.205,
+  "lon": 55.27,
+  "ghi_kwh_m2": 2094,
+  "pv_kwh_kwp": 1877,
+  "twin": null
+ },
+ {
+  "name": "Dakar",
+  "country": "Senegal",
+  "lat": 14.716,
+  "lon": -17.467,
+  "ghi_kwh_m2": 2090,
+  "pv_kwh_kwp": 1873,
+  "twin": null
+ },
+ {
+  "name": "Cairo",
+  "country": "Egypt",
+  "lat": 30.044,
+  "lon": 31.236,
+  "ghi_kwh_m2": 2081,
+  "pv_kwh_kwp": 1865,
+  "twin": null
+ },
+ {
+  "name": "Bogot\u00e1",
+  "country": "Colombia",
+  "lat": 4.711,
+  "lon": -74.072,
+  "ghi_kwh_m2": 2060,
+  "pv_kwh_kwp": 1846,
+  "twin": null
+ },
+ {
+  "name": "Perth",
+  "country": "Australia",
+  "lat": -31.951,
+  "lon": 115.861,
+  "ghi_kwh_m2": 2047,
+  "pv_kwh_kwp": 1834,
+  "twin": null
+ },
+ {
+  "name": "Bengaluru",
+  "country": "India",
+  "lat": 12.972,
+  "lon": 77.595,
+  "ghi_kwh_m2": 2035,
+  "pv_kwh_kwp": 1824,
+  "twin": null
+ },
+ {
+  "name": "Havana",
+  "country": "Cuba",
+  "lat": 23.113,
+  "lon": -82.366,
+  "ghi_kwh_m2": 2031,
+  "pv_kwh_kwp": 1820,
+  "twin": null
+ },
+ {
+  "name": "Phoenix",
+  "country": "USA",
+  "lat": 33.448,
+  "lon": -112.074,
+  "ghi_kwh_m2": 2016,
+  "pv_kwh_kwp": 1806,
+  "twin": null
+ },
+ {
+  "name": "Rio de Janeiro",
+  "country": "Brazil",
+  "lat": -22.907,
+  "lon": -43.173,
+  "ghi_kwh_m2": 2015,
+  "pv_kwh_kwp": 1805,
+  "twin": null
+ },
+ {
+  "name": "Santiago",
+  "country": "Chile",
+  "lat": -33.449,
+  "lon": -70.669,
+  "ghi_kwh_m2": 2011,
+  "pv_kwh_kwp": 1802,
+  "twin": null
+ },
+ {
+  "name": "Quito",
+  "country": "Ecuador",
+  "lat": -0.18,
+  "lon": -78.468,
+  "ghi_kwh_m2": 1997,
+  "pv_kwh_kwp": 1790,
+  "twin": null
+ },
+ {
+  "name": "Cape Town",
+  "country": "South Africa",
+  "lat": -33.925,
+  "lon": 18.424,
+  "ghi_kwh_m2": 1975,
+  "pv_kwh_kwp": 1770,
+  "twin": null
+ },
+ {
+  "name": "Johannesburg",
+  "country": "South Africa",
+  "lat": -26.204,
+  "lon": 28.047,
+  "ghi_kwh_m2": 1969,
+  "pv_kwh_kwp": 1764,
+  "twin": null
+ },
+ {
+  "name": "Karachi",
+  "country": "Pakistan",
+  "lat": 24.861,
+  "lon": 67.01,
+  "ghi_kwh_m2": 1965,
+  "pv_kwh_kwp": 1761,
+  "twin": null
+ },
+ {
+  "name": "Miami",
+  "country": "USA",
+  "lat": 25.762,
+  "lon": -80.192,
+  "ghi_kwh_m2": 1957,
+  "pv_kwh_kwp": 1754,
+  "twin": null
+ },
+ {
+  "name": "Ho Chi Minh City",
+  "country": "Vietnam",
+  "lat": 10.823,
+  "lon": 106.63,
+  "ghi_kwh_m2": 1937,
+  "pv_kwh_kwp": 1736,
+  "twin": null
+ },
+ {
+  "name": "Tehran",
+  "country": "Iran",
+  "lat": 35.689,
+  "lon": 51.389,
+  "ghi_kwh_m2": 1936,
+  "pv_kwh_kwp": 1735,
+  "twin": null
+ },
+ {
+  "name": "Los Angeles",
+  "country": "USA",
+  "lat": 34.052,
+  "lon": -118.244,
+  "ghi_kwh_m2": 1933,
+  "pv_kwh_kwp": 1732,
+  "twin": null
+ },
+ {
+  "name": "Accra",
+  "country": "Ghana",
+  "lat": 5.604,
+  "lon": -0.187,
+  "ghi_kwh_m2": 1925,
+  "pv_kwh_kwp": 1724,
+  "twin": null
+ },
+ {
+  "name": "Casablanca",
+  "country": "Morocco",
+  "lat": 33.573,
+  "lon": -7.589,
+  "ghi_kwh_m2": 1909,
+  "pv_kwh_kwp": 1710,
+  "twin": null
+ },
+ {
+  "name": "Jakarta",
+  "country": "Indonesia",
+  "lat": -6.208,
+  "lon": 106.846,
+  "ghi_kwh_m2": 1877,
+  "pv_kwh_kwp": 1682,
+  "twin": null
+ },
+ {
+  "name": "Bangkok",
+  "country": "Thailand",
+  "lat": 13.756,
+  "lon": 100.502,
+  "ghi_kwh_m2": 1867,
+  "pv_kwh_kwp": 1673,
+  "twin": null
+ },
+ {
+  "name": "S\u00e3o Paulo",
+  "country": "Brazil",
+  "lat": -23.551,
+  "lon": -46.633,
+  "ghi_kwh_m2": 1863,
+  "pv_kwh_kwp": 1669,
+  "twin": null
+ },
+ {
+  "name": "Mumbai",
+  "country": "India",
+  "lat": 19.076,
+  "lon": 72.878,
+  "ghi_kwh_m2": 1860,
+  "pv_kwh_kwp": 1667,
+  "twin": null
+ },
+ {
+  "name": "Manila",
+  "country": "Philippines",
+  "lat": 14.6,
+  "lon": 120.984,
+  "ghi_kwh_m2": 1851,
+  "pv_kwh_kwp": 1658,
+  "twin": null
+ },
+ {
+  "name": "Singapore",
+  "country": "Singapore",
+  "lat": 1.352,
+  "lon": 103.82,
+  "ghi_kwh_m2": 1848,
+  "pv_kwh_kwp": 1656,
+  "twin": "singapore"
+ },
+ {
+  "name": "San Francisco",
+  "country": "USA",
+  "lat": 37.775,
+  "lon": -122.419,
+  "ghi_kwh_m2": 1801,
+  "pv_kwh_kwp": 1613,
+  "twin": null
+ },
+ {
+  "name": "Athens",
+  "country": "Greece",
+  "lat": 37.984,
+  "lon": 23.728,
+  "ghi_kwh_m2": 1798,
+  "pv_kwh_kwp": 1611,
+  "twin": null
+ },
+ {
+  "name": "Kinshasa",
+  "country": "DR Congo",
+  "lat": -4.441,
+  "lon": 15.266,
+  "ghi_kwh_m2": 1785,
+  "pv_kwh_kwp": 1599,
+  "twin": null
+ },
+ {
+  "name": "Buenos Aires",
+  "country": "Argentina",
+  "lat": -34.604,
+  "lon": -58.382,
+  "ghi_kwh_m2": 1784,
+  "pv_kwh_kwp": 1598,
+  "twin": null
+ },
+ {
+  "name": "Lagos",
+  "country": "Nigeria",
+  "lat": 6.524,
+  "lon": 3.379,
+  "ghi_kwh_m2": 1775,
+  "pv_kwh_kwp": 1590,
+  "twin": null
+ },
+ {
+  "name": "Houston",
+  "country": "USA",
+  "lat": 29.76,
+  "lon": -95.37,
+  "ghi_kwh_m2": 1774,
+  "pv_kwh_kwp": 1589,
+  "twin": null
+ },
+ {
+  "name": "Denver",
+  "country": "USA",
+  "lat": 39.739,
+  "lon": -104.99,
+  "ghi_kwh_m2": 1770,
+  "pv_kwh_kwp": 1586,
+  "twin": null
+ },
+ {
+  "name": "Delhi",
+  "country": "India",
+  "lat": 28.614,
+  "lon": 77.209,
+  "ghi_kwh_m2": 1753,
+  "pv_kwh_kwp": 1571,
+  "twin": "delhi"
+ },
+ {
+  "name": "Sydney",
+  "country": "Australia",
+  "lat": -33.869,
+  "lon": 151.209,
+  "ghi_kwh_m2": 1747,
+  "pv_kwh_kwp": 1565,
+  "twin": null
+ },
+ {
+  "name": "Dhaka",
+  "country": "Bangladesh",
+  "lat": 23.81,
+  "lon": 90.413,
+  "ghi_kwh_m2": 1739,
+  "pv_kwh_kwp": 1558,
+  "twin": null
+ },
+ {
+  "name": "Kathmandu",
+  "country": "Nepal",
+  "lat": 27.717,
+  "lon": 85.324,
+  "ghi_kwh_m2": 1733,
+  "pv_kwh_kwp": 1553,
+  "twin": null
+ },
+ {
+  "name": "Lisbon",
+  "country": "Portugal",
+  "lat": 38.722,
+  "lon": -9.139,
+  "ghi_kwh_m2": 1729,
+  "pv_kwh_kwp": 1549,
+  "twin": null
+ },
+ {
+  "name": "Madrid",
+  "country": "Spain",
+  "lat": 40.417,
+  "lon": -3.704,
+  "ghi_kwh_m2": 1703,
+  "pv_kwh_kwp": 1526,
+  "twin": null
+ },
+ {
+  "name": "Hong Kong",
+  "country": "China",
+  "lat": 22.319,
+  "lon": 114.169,
+  "ghi_kwh_m2": 1659,
+  "pv_kwh_kwp": 1487,
+  "twin": "hongkong"
+ },
+ {
+  "name": "Auckland",
+  "country": "New Zealand",
+  "lat": -36.848,
+  "lon": 174.763,
+  "ghi_kwh_m2": 1653,
+  "pv_kwh_kwp": 1481,
+  "twin": null
+ },
+ {
+  "name": "Melbourne",
+  "country": "Australia",
+  "lat": -37.814,
+  "lon": 144.963,
+  "ghi_kwh_m2": 1636,
+  "pv_kwh_kwp": 1466,
+  "twin": null
+ },
+ {
+  "name": "Istanbul",
+  "country": "T\u00fcrkiye",
+  "lat": 41.008,
+  "lon": 28.978,
+  "ghi_kwh_m2": 1635,
+  "pv_kwh_kwp": 1465,
+  "twin": null
+ },
+ {
+  "name": "Barcelona",
+  "country": "Spain",
+  "lat": 41.3915,
+  "lon": 2.164,
+  "ghi_kwh_m2": 1632,
+  "pv_kwh_kwp": 1463,
+  "twin": "barcelona"
+ },
+ {
+  "name": "Rome",
+  "country": "Italy",
+  "lat": 41.903,
+  "lon": 12.496,
+  "ghi_kwh_m2": 1630,
+  "pv_kwh_kwp": 1461,
+  "twin": null
+ },
+ {
+  "name": "Shenzhen",
+  "country": "China",
+  "lat": 22.543,
+  "lon": 114.058,
+  "ghi_kwh_m2": 1621,
+  "pv_kwh_kwp": 1453,
+  "twin": null
+ },
+ {
+  "name": "Chicago",
+  "country": "USA",
+  "lat": 41.878,
+  "lon": -87.63,
+  "ghi_kwh_m2": 1572,
+  "pv_kwh_kwp": 1408,
+  "twin": "chicago"
+ },
+ {
+  "name": "Osaka",
+  "country": "Japan",
+  "lat": 34.694,
+  "lon": 135.502,
+  "ghi_kwh_m2": 1571,
+  "pv_kwh_kwp": 1408,
+  "twin": null
+ },
+ {
+  "name": "Ulaanbaatar",
+  "country": "Mongolia",
+  "lat": 47.886,
+  "lon": 106.906,
+  "ghi_kwh_m2": 1571,
+  "pv_kwh_kwp": 1407,
+  "twin": null
+ },
+ {
+  "name": "Shanghai",
+  "country": "China",
+  "lat": 31.23,
+  "lon": 121.474,
+  "ghi_kwh_m2": 1570,
+  "pv_kwh_kwp": 1406,
+  "twin": "shanghai"
+ },
+ {
+  "name": "Taipei",
+  "country": "Taiwan",
+  "lat": 25.033,
+  "lon": 121.565,
+  "ghi_kwh_m2": 1498,
+  "pv_kwh_kwp": 1342,
+  "twin": null
+ },
+ {
+  "name": "New York",
+  "country": "USA",
+  "lat": 40.754,
+  "lon": -73.984,
+  "ghi_kwh_m2": 1495,
+  "pv_kwh_kwp": 1340,
+  "twin": "nyc"
+ },
+ {
+  "name": "Tokyo",
+  "country": "Japan",
+  "lat": 35.6905,
+  "lon": 139.693,
+  "ghi_kwh_m2": 1487,
+  "pv_kwh_kwp": 1332,
+  "twin": "tokyo"
+ },
+ {
+  "name": "Toronto",
+  "country": "Canada",
+  "lat": 43.653,
+  "lon": -79.383,
+  "ghi_kwh_m2": 1477,
+  "pv_kwh_kwp": 1323,
+  "twin": null
+ },
+ {
+  "name": "Seoul",
+  "country": "South Korea",
+  "lat": 37.567,
+  "lon": 126.978,
+  "ghi_kwh_m2": 1468,
+  "pv_kwh_kwp": 1315,
+  "twin": null
+ },
+ {
+  "name": "Hanoi",
+  "country": "Vietnam",
+  "lat": 21.028,
+  "lon": 105.854,
+  "ghi_kwh_m2": 1428,
+  "pv_kwh_kwp": 1280,
+  "twin": null
+ },
+ {
+  "name": "Beijing",
+  "country": "China",
+  "lat": 39.904,
+  "lon": 116.407,
+  "ghi_kwh_m2": 1405,
+  "pv_kwh_kwp": 1259,
+  "twin": null
+ },
+ {
+  "name": "Sapporo",
+  "country": "Japan",
+  "lat": 43.062,
+  "lon": 141.354,
+  "ghi_kwh_m2": 1339,
+  "pv_kwh_kwp": 1200,
+  "twin": null
+ },
+ {
+  "name": "Seattle",
+  "country": "USA",
+  "lat": 47.606,
+  "lon": -122.332,
+  "ghi_kwh_m2": 1308,
+  "pv_kwh_kwp": 1172,
+  "twin": null
+ },
+ {
+  "name": "Zurich",
+  "country": "Switzerland",
+  "lat": 47.377,
+  "lon": 8.541,
+  "ghi_kwh_m2": 1303,
+  "pv_kwh_kwp": 1167,
+  "twin": null
+ },
+ {
+  "name": "Paris",
+  "country": "France",
+  "lat": 48.857,
+  "lon": 2.352,
+  "ghi_kwh_m2": 1291,
+  "pv_kwh_kwp": 1157,
+  "twin": "paris"
+ },
+ {
+  "name": "Vancouver",
+  "country": "Canada",
+  "lat": 49.283,
+  "lon": -123.121,
+  "ghi_kwh_m2": 1264,
+  "pv_kwh_kwp": 1133,
+  "twin": null
+ },
+ {
+  "name": "Amsterdam",
+  "country": "Netherlands",
+  "lat": 52.368,
+  "lon": 4.904,
+  "ghi_kwh_m2": 1244,
+  "pv_kwh_kwp": 1114,
+  "twin": null
+ },
+ {
+  "name": "Chengdu",
+  "country": "China",
+  "lat": 30.573,
+  "lon": 104.066,
+  "ghi_kwh_m2": 1216,
+  "pv_kwh_kwp": 1089,
+  "twin": null
+ },
+ {
+  "name": "Berlin",
+  "country": "Germany",
+  "lat": 52.52,
+  "lon": 13.405,
+  "ghi_kwh_m2": 1213,
+  "pv_kwh_kwp": 1087,
+  "twin": null
+ },
+ {
+  "name": "Warsaw",
+  "country": "Poland",
+  "lat": 52.23,
+  "lon": 21.012,
+  "ghi_kwh_m2": 1211,
+  "pv_kwh_kwp": 1085,
+  "twin": null
+ },
+ {
+  "name": "London",
+  "country": "UK",
+  "lat": 51.507,
+  "lon": -0.128,
+  "ghi_kwh_m2": 1208,
+  "pv_kwh_kwp": 1082,
+  "twin": "london"
+ },
+ {
+  "name": "Moscow",
+  "country": "Russia",
+  "lat": 55.756,
+  "lon": 37.617,
+  "ghi_kwh_m2": 1059,
+  "pv_kwh_kwp": 949,
+  "twin": null
+ },
+ {
+  "name": "Stockholm",
+  "country": "Sweden",
+  "lat": 59.329,
+  "lon": 18.069,
+  "ghi_kwh_m2": 1039,
+  "pv_kwh_kwp": 931,
+  "twin": null
+ },
+ {
+  "name": "Oslo",
+  "country": "Norway",
+  "lat": 59.914,
+  "lon": 10.752,
+  "ghi_kwh_m2": 1018,
+  "pv_kwh_kwp": 912,
+  "twin": null
+ },
+ {
+  "name": "Reykjav\u00edk",
+  "country": "Iceland",
+  "lat": 64.147,
+  "lon": -21.942,
+  "ghi_kwh_m2": 761,
+  "pv_kwh_kwp": 682,
+  "twin": null
+ }
+]

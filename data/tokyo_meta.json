@@ -1,0 +1,85 @@
+{
+ "id": "tokyo",
+ "name": "Tokyo \u00b7 Shinjuku",
+ "country": "Japan",
+ "center": [
+  139.693,
+  35.6905
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -15,
+ "bbox": [
+  139.68359858351093,
+  35.68281047584585,
+  139.7024014164891,
+  35.69818952415415
+ ],
+ "lat": 35.6905,
+ "lon": 139.693,
+ "tz_offset_h": 9,
+ "totals": {
+  "n_buildings": 4801,
+  "roof_area_m2": 1077760.0,
+  "usable_area_m2": 604020.0,
+  "pv_kwp": 126844.2,
+  "annual_mwh": 133445.2,
+  "capex_usd": 190266300.0,
+  "unshaded_mwh": 161634.0,
+  "homes_powered": 13345,
+  "co2_t": 53378,
+  "avg_shade_loss": 0.147,
+  "naive_overestimate": 1.21
+ },
+ "monthly_mwh": [
+  7218.3,
+  9480.8,
+  10173.1,
+  13019.2,
+  12636.6,
+  15031.3,
+  17604.8,
+  15847.2,
+  12277.4,
+  7139.5,
+  7025.0,
+  5992.1
+ ],
+ "ghi_kwh_m2_year": 1486.9,
+ "unshaded_kwh_m2_year": 1487.8,
+ "irr_png": "tokyo_irr.png",
+ "irr_bounds": [
+  139.68359858351093,
+  35.68281047584585,
+  139.7024014164891,
+  35.69818952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 1111658,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.3,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "tokyo_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

@@ -1,0 +1,85 @@
+{
+ "id": "barcelona",
+ "name": "Barcelona \u00b7 Eixample",
+ "country": "Spain",
+ "center": [
+  2.164,
+  41.3915
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": 45,
+ "bbox": [
+  2.153821978585053,
+  41.38381047584585,
+  2.174178021414947,
+  41.39918952415415
+ ],
+ "lat": 41.3915,
+ "lon": 2.164,
+ "tz_offset_h": 1,
+ "totals": {
+  "n_buildings": 3735,
+  "roof_area_m2": 1679497.0,
+  "usable_area_m2": 950117.4,
+  "pv_kwp": 199524.7,
+  "annual_mwh": 248811.3,
+  "capex_usd": 299286981.0,
+  "unshaded_mwh": 276801.5,
+  "homes_powered": 24881,
+  "co2_t": 99525,
+  "avg_shade_loss": 0.08,
+  "naive_overestimate": 1.11
+ },
+ "monthly_mwh": [
+  10625.8,
+  11491.0,
+  17325.1,
+  26232.2,
+  31830.3,
+  34616.5,
+  30918.6,
+  29191.3,
+  21334.8,
+  16084.1,
+  11312.4,
+  7849.3
+ ],
+ "ghi_kwh_m2_year": 1632.4,
+ "unshaded_kwh_m2_year": 1635.0,
+ "irr_png": "barcelona_irr.png",
+ "irr_bounds": [
+  2.153821978585053,
+  41.38381047584585,
+  2.174178021414947,
+  41.39918952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 1703015,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.7,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "barcelona_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

@@ -1,0 +1,85 @@
+{
+ "id": "shanghai",
+ "name": "Shanghai \u00b7 Lujiazui",
+ "country": "China",
+ "center": [
+  121.502,
+  31.237
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  121.49306972975789,
+  31.229310475845846,
+  121.5109302702421,
+  31.24468952415415
+ ],
+ "lat": 31.237,
+ "lon": 121.502,
+ "tz_offset_h": 8,
+ "totals": {
+  "n_buildings": 456,
+  "roof_area_m2": 536413.0,
+  "usable_area_m2": 312609.6,
+  "pv_kwp": 65648.0,
+  "annual_mwh": 75265.4,
+  "capex_usd": 98472024.0,
+  "unshaded_mwh": 84955.0,
+  "homes_powered": 7527,
+  "co2_t": 30106,
+  "avg_shade_loss": 0.102,
+  "naive_overestimate": 1.13
+ },
+ "monthly_mwh": [
+  4494.9,
+  4365.3,
+  5952.6,
+  8087.6,
+  8232.5,
+  6323.3,
+  8864.5,
+  8946.6,
+  6500.1,
+  5200.2,
+  4311.2,
+  3986.6
+ ],
+ "ghi_kwh_m2_year": 1569.5,
+ "unshaded_kwh_m2_year": 1571.2,
+ "irr_png": "shanghai_irr.png",
+ "irr_bounds": [
+  121.49306972975789,
+  31.229310475845846,
+  121.5109302702421,
+  31.24468952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 545625,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 2.0,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "shanghai_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}
