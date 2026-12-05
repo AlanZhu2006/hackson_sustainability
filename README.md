@@ -1,12 +1,21 @@
 # SolarTwin
 
-**Demo film (90 s):** https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4
+## 🌐 Live demo (GitHub Pages)
+
+| | Link |
+|---|---|
+| **Main app** — globe → city twin → solar plan | [https://alanzhu2006.github.io/hackson_sustainability/web/](https://alanzhu2006.github.io/hackson_sustainability/web/) |
+| **Real 3D capture** — CityGaussian 3DGS with live-sun relighting | [https://alanzhu2006.github.io/hackson_sustainability/web/gaussian/](https://alanzhu2006.github.io/hackson_sustainability/web/gaussian/) |
+| **Pitch deck** — ← / → to navigate, F for fullscreen | [https://alanzhu2006.github.io/hackson_sustainability/pitch/](https://alanzhu2006.github.io/hackson_sustainability/pitch/) |
+| **Demo film (90 s)** | [https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4](https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4) |
+
+[![SolarTwin demo film](https://alanzhu2006.github.io/hackson_sustainability/video/poster.jpg)](https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4)
 
 **Every rooftop's true solar potential.**
 
 SolarTwin is a shading-aware urban solar digital twin for residents, communities and city planners. It estimates rooftop photovoltaic generation from urban geometry and real hourly weather, then helps prioritise installations within a budget. It supports SDGs 7, 11 and 13.
 
-## Try it
+## Run locally
 
 From the repository root:
 
