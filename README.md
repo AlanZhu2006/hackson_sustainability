@@ -1,5 +1,7 @@
 # SolarTwin
 
+**Demo film (90 s):** https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4
+
 **Every rooftop's true solar potential.**
 
 SolarTwin is a shading-aware urban solar digital twin for residents, communities and city planners. It estimates rooftop photovoltaic generation from urban geometry and real hourly weather, then helps prioritise installations within a budget. It supports SDGs 7, 11 and 13.
