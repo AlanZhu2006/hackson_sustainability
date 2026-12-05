@@ -1,10 +1,10 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
-BASE = "https://alanzhu2006.github.io/hackson_sustainability/"
+BASE = "https://alanzhu2006.github.io/hackthon_sustainability/"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/home/alan/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome", args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        for name, vp, path in [("desk-globe", (1920, 1080), "web/"), ("mobile", (390, 844), "web/"), ("gauss", (1440, 900), "web/gaussian/?city=dubai")]:
+        for name, vp, path in [("desk-globe", (1920, 1080), "web/"), ("mobile", (390, 844), "web/"), ("gauss", (1440, 900), "web/gaussian/")]:
             pg = await b.new_page(viewport={"width": vp[0], "height": vp[1]})
             errs = []
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)

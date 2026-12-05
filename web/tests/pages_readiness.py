@@ -11,7 +11,7 @@ from contract_fixture import city, png
 
 ROOT=Path(__file__).resolve().parents[2]
 HOST='https://alanzhu2006.github.io'
-PREFIX='/hackson_sustainability/'
+PREFIX='/hackthon_sustainability/'
 IDS=['nyc','tokyo','barcelona','london','paris','shanghai','hongkong','singapore','dubai','delhi','nairobi','saopaulo','mexicocity','sydney','chicago','cairo','lagos']
 NAMES=['New York','Tokyo','Barcelona','London','Paris','Shanghai','Hong Kong','Singapore','Dubai','Delhi','Nairobi','São Paulo','Mexico City','Sydney','Chicago','Cairo','Lagos']
 mapping=dict(zip(NAMES,IDS))

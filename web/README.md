@@ -12,7 +12,7 @@ Open **http://127.0.0.1:8765/web/** in a modern, WebGL2-capable browser. No buil
 For GitHub Pages, publish the repository root. The root `index.html` redirects
 to `web/` (with links to the atlas, Gaussian viewer and pitch); `.nojekyll`
 preserves static assets. All application data and vendor paths resolve within
-the repository subpath, e.g. `/hackson_sustainability/web/`.
+the repository subpath, e.g. `/hackthon_sustainability/web/`.
 
 ## Explore the globe
 

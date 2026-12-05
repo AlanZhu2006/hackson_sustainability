@@ -4,12 +4,12 @@
 
 | | Link |
 |---|---|
-| **Main app** — globe → city twin → solar plan | [https://alanzhu2006.github.io/hackson_sustainability/web/](https://alanzhu2006.github.io/hackson_sustainability/web/) |
-| **Real 3D capture** — CityGaussian 3DGS with live-sun relighting | [https://alanzhu2006.github.io/hackson_sustainability/web/gaussian/](https://alanzhu2006.github.io/hackson_sustainability/web/gaussian/) |
-| **Pitch deck** — ← / → to navigate, F for fullscreen | [https://alanzhu2006.github.io/hackson_sustainability/pitch/](https://alanzhu2006.github.io/hackson_sustainability/pitch/) |
-| **Demo film (90 s)** | [https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4](https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4) |
+| **Main app** — globe → city twin → solar plan | [https://alanzhu2006.github.io/hackthon_sustainability/web/](https://alanzhu2006.github.io/hackthon_sustainability/web/) |
+| **Real 3D capture** — CityGaussian 3DGS with live-sun relighting | [https://alanzhu2006.github.io/hackthon_sustainability/web/gaussian/](https://alanzhu2006.github.io/hackthon_sustainability/web/gaussian/) |
+| **Pitch deck** — ← / → to navigate, F for fullscreen | [https://alanzhu2006.github.io/hackthon_sustainability/pitch/](https://alanzhu2006.github.io/hackthon_sustainability/pitch/) |
+| **Demo film (90 s)** | [https://alanzhu2006.github.io/hackthon_sustainability/video/solartwin_demo.mp4](https://alanzhu2006.github.io/hackthon_sustainability/video/solartwin_demo.mp4) |
 
-[![SolarTwin demo film](https://alanzhu2006.github.io/hackson_sustainability/video/poster.jpg)](https://alanzhu2006.github.io/hackson_sustainability/video/solartwin_demo.mp4)
+[![SolarTwin demo film](https://alanzhu2006.github.io/hackthon_sustainability/video/poster.jpg)](https://alanzhu2006.github.io/hackthon_sustainability/video/solartwin_demo.mp4)
 
 **Every rooftop's true solar potential.**
 
