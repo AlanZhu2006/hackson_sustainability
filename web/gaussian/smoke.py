@@ -97,6 +97,9 @@ def main():
     parser.add_argument('--city', default='nyc')
     parser.add_argument('--screenshot', action='store_true')
     parser.add_argument('--fixture-only', action='store_true')
+    parser.add_argument('--width', type=int, default=1440)
+    parser.add_argument('--height', type=int, default=900)
+    parser.add_argument('--require-real', action='store_true', help='Fail if the requested district falls back to synthetic data')
     args = parser.parse_args()
     with sync_playwright() as p:
         options = dict(headless=True, args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--no-sandbox'])
@@ -108,12 +111,13 @@ def main():
             if not args.fixture_only:
                 # Reduced-motion mode is deterministic and confirms the viewer
                 # does not force the reveal/orbit on accessibility-conscious users.
-                page = browser.new_page(viewport={'width':1440,'height':900}, device_scale_factor=1,
+                page = browser.new_page(viewport={'width':args.width,'height':args.height}, device_scale_factor=1,
                                         reduced_motion='no-preference' if args.screenshot else 'reduce')
                 errors = monitor(page)
                 page.goto(f'{args.base}/web/gaussian/?city={args.city}', wait_until='domcontentloaded')
                 wait_ready(page)
                 source = page.locator('html').get_attribute('data-source')
+                if args.require_real: assert source=='real',source
                 assert page.locator('#preview-alert').is_visible() == (source == 'synthetic')
                 print(f'PASS city load ({source}): {page.locator("#splat-count").inner_text()}', flush=True)
                 if args.screenshot:

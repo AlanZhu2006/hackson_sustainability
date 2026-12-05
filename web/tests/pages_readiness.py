@@ -61,7 +61,10 @@ with sync_playwright() as pw:
     page.wait_for_function("document.querySelectorAll('#shading-ranks button').length===3",timeout=30000)
     page.locator('#atlas-twins').click()
     assert set(page.locator('.atlas-row').evaluate_all('rows=>rows.map(r=>r.dataset.twin)'))==set(IDS)
-    assert page.locator('.globe-base-ring').count()==17
+    page.wait_for_function('SolarGlobe.snapshot().rings===17 && SolarGlobe.snapshot().labels<=3',timeout=10000)
+    # The HTML ring layer mounts only the currently-visible hemisphere; the
+    # underlying Globe.gl ringsData includes all 17 around the globe.
+    assert page.locator('.globe-base-ring').count()>0
     assert page.locator('.globe-marker').count()<=3
     assert not any(p.endswith(('_buildings.geojson','_irr.png','_splats.bin','/vendor/deck.gl.js','/vendor/maplibre-gl.js')) for p in requests)
     def displayed_number(selector):return int(page.locator(selector).inner_text().replace(',',''))

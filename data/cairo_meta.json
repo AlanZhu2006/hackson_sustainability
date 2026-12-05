@@ -1,0 +1,85 @@
+{
+ "id": "cairo",
+ "name": "Cairo \u00b7 Downtown",
+ "country": "Egypt",
+ "center": [
+  31.2357,
+  30.0444
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  31.226879167499682,
+  30.036710475845847,
+  31.24452083250032,
+  30.05208952415415
+ ],
+ "lat": 30.0444,
+ "lon": 31.2357,
+ "tz_offset_h": 2,
+ "totals": {
+  "n_buildings": 900,
+  "roof_area_m2": 702851.0,
+  "usable_area_m2": 420910.8,
+  "pv_kwp": 88391.3,
+  "annual_mwh": 145870.2,
+  "capex_usd": 132586902.0,
+  "unshaded_mwh": 147674.3,
+  "homes_powered": 14587,
+  "co2_t": 58348,
+  "avg_shade_loss": 0.011,
+  "naive_overestimate": 1.01
+ },
+ "monthly_mwh": [
+  7587.1,
+  7780.9,
+  11838.9,
+  13183.8,
+  16006.4,
+  16844.8,
+  17289.2,
+  15836.2,
+  13292.2,
+  10961.1,
+  8051.7,
+  7197.7
+ ],
+ "ghi_kwh_m2_year": 2081.3,
+ "unshaded_kwh_m2_year": 2084.4,
+ "irr_png": "cairo_irr.png",
+ "irr_bounds": [
+  31.226879167499682,
+  30.036710475845847,
+  31.24452083250032,
+  30.05208952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 710975,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 2.6,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "cairo_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

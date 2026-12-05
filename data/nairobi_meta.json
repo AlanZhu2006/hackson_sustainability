@@ -1,0 +1,85 @@
+{
+ "id": "nairobi",
+ "name": "Nairobi \u00b7 CBD",
+ "country": "Kenya",
+ "center": [
+  36.8172,
+  -1.2864
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  36.80956243008782,
+  -1.2940895241541523,
+  36.82483756991218,
+  -1.2787104758458476
+ ],
+ "lat": -1.2864,
+ "lon": 36.8172,
+ "tz_offset_h": 3,
+ "totals": {
+  "n_buildings": 1221,
+  "roof_area_m2": 621209.0,
+  "usable_area_m2": 370539.0,
+  "pv_kwp": 77813.2,
+  "annual_mwh": 130831.0,
+  "capex_usd": 116719785.0,
+  "unshaded_mwh": 136742.3,
+  "homes_powered": 13083,
+  "co2_t": 52332,
+  "avg_shade_loss": 0.04,
+  "naive_overestimate": 1.05
+ },
+ "monthly_mwh": [
+  12450.0,
+  12526.9,
+  12487.5,
+  10924.8,
+  10622.2,
+  9206.1,
+  8644.6,
+  8469.2,
+  11638.5,
+  11018.6,
+  11226.8,
+  11615.8
+ ],
+ "ghi_kwh_m2_year": 2182.2,
+ "unshaded_kwh_m2_year": 2183.8,
+ "irr_png": "nairobi_irr.png",
+ "irr_bounds": [
+  36.80956243008782,
+  -1.2940895241541523,
+  36.82483756991218,
+  -1.2787104758458476
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 632951,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.2,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "nairobi_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

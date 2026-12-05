@@ -474,13 +474,13 @@ body:not(.globe-active) #globe-view{opacity:0;visibility:hidden;pointer-events:n
   .globe-intro .globe-cta{min-width:0!important;padding:9px 12px;font-size:12px}
   .globe-beacon .globe-marker{display:none}
   .globe-vignette{background:linear-gradient(180deg,#050911bb 0%,#05091120 27%,transparent 44%,transparent 62%,#050911b0 100%)}
-  .globe-atlas{top:auto;bottom:115px;left:10px;right:10px;width:auto;height:auto;max-height:55dvh;z-index:7;border-radius:13px}
+  .globe-atlas{top:auto;bottom:115px;left:10px;right:10px;width:auto;height:auto;max-height:55vh;max-height:55dvh;z-index:7;border-radius:13px}
   .sheet-toggle{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;min-height:44px;color:#e7edf6;background:#111b2a;font-weight:650;font-size:12px;text-align:left}
   .sheet-toggle .icon{width:18px;height:18px;flex-shrink:0}
   .sheet-toggle[aria-expanded=true] .icon{transform:rotate(180deg)}
   #atlas-sheet-toggle{border-bottom:1px solid #ffffff15}
   #globe-view:not(.atlas-expanded) .atlas-sheet-content{display:none}
-  .atlas-expanded .atlas-sheet-content{height:min(44dvh,390px)}
+  .atlas-expanded .atlas-sheet-content{height:min(44vh,390px);height:min(44dvh,390px)}
   .atlas-top{padding:8px 14px 5px}
   .atlas-top .eyebrow,.atlas-top p,.atlas-label,.atlas-footer{display:none}
   .atlas-top h2{font-size:16px;margin:0}
@@ -524,7 +524,7 @@ body:not(.globe-active) #globe-view{opacity:0;visibility:hidden;pointer-events:n
   .mobile-city-toggle,.mobile-tools-toggle{position:absolute;bottom:18px;z-index:6;width:calc(50% - 12px);border-radius:9px;font-size:10px;padding:8px 10px}
   .mobile-city-toggle{left:9px}
   .mobile-tools-toggle{right:9px}
-  .sidebar{left:9px;right:9px;top:auto;bottom:70px;width:auto;height:auto;max-height:65dvh;z-index:5;padding:0 13px;border-radius:15px}
+  .sidebar{left:9px;right:9px;top:auto;bottom:70px;width:auto;height:auto;max-height:65vh;max-height:65dvh;z-index:5;padding:0 13px;border-radius:15px}
   #app:not(.city-drawer-expanded) .sidebar{max-height:260px}
   #app:not(.city-drawer-expanded) .sidebar>section:not(.city-block):not(.potential-block),#app:not(.city-drawer-expanded) .sidebar-footer,#app:not(.city-drawer-expanded) .potential-block .chart-caption{display:none}
   .sidebar .city-block{padding:9px 0 8px}
@@ -537,7 +537,7 @@ body:not(.globe-active) #globe-view{opacity:0;visibility:hidden;pointer-events:n
   .metric-value{font-size:17px;margin-top:4px}
   .metric-meta{font-size:8px}
   #app.tools-drawer-expanded .sidebar{display:none}
-  .right-alley{display:none;left:9px;right:9px;top:auto;bottom:70px;width:auto;max-height:65dvh;overflow:auto;gap:8px;z-index:5;pointer-events:auto;padding:2px}
+  .right-alley{display:none;left:9px;right:9px;top:auto;bottom:70px;width:auto;max-height:65vh;max-height:65dvh;overflow:auto;gap:8px;z-index:5;pointer-events:auto;padding:2px}
   #app.tools-drawer-expanded .right-alley{display:flex}
   .right-alley>*{flex-shrink:0}
   .right-alley .solar-dock{position:static;transform:none;width:auto;min-width:0;order:-1;padding:12px}
@@ -563,4 +563,19 @@ body:not(.globe-active) #globe-view{opacity:0;visibility:hidden;pointer-events:n
   #app:not(.city-drawer-expanded) .metric-unit{font-size:8px}
   #app:not(.city-drawer-expanded) .sidebar{max-height:250px}
   #app:not(.city-drawer-expanded) .sidebar section{border-bottom:0}
+}
+/* Full-bleed phone surfaces still respect notches and home indicators. */
+@media(max-width:820px){
+  :root{--phone-safe-top:env(safe-area-inset-top,0px);--phone-safe-bottom:env(safe-area-inset-bottom,0px)}
+  .globe-header,.header{height:calc(60px + var(--phone-safe-top));padding-top:var(--phone-safe-top)}
+  .globe-intro{top:calc(78px + var(--phone-safe-top))}
+  .map-heading{top:calc(74px + var(--phone-safe-top))}
+  .globe-stats{bottom:calc(24px + var(--phone-safe-bottom))}
+  .globe-atlas{bottom:calc(115px + var(--phone-safe-bottom))}
+  .globe-info{bottom:calc(170px + var(--phone-safe-bottom))}
+  .shading-check{bottom:calc(172px + var(--phone-safe-bottom))}
+  .globe-intro .shading-check p{display:block}
+  .globe-credit,.map-credit{bottom:calc(7px + var(--phone-safe-bottom))}
+  .mobile-city-toggle,.mobile-tools-toggle{bottom:calc(18px + var(--phone-safe-bottom))}
+  .sidebar,.right-alley{bottom:calc(70px + var(--phone-safe-bottom))}
 }

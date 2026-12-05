@@ -2,6 +2,11 @@
    World GHI is an unshaded annual weather resource, not rooftop PV output. */
 (() => {
   'use strict';
+  const LOCAL_DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const timeoutSignal=ms=>{
+    if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);
+    const controller=new AbortController();setTimeout(()=>controller.abort(),ms);return controller.signal;
+  };
   const $ = id => document.getElementById(id);
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = n => Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—';
@@ -276,9 +281,9 @@
       const citiesPromise=SolarTwin.listCities();
       let exists=true;
       // Avoid directory requests on GitHub Pages (which returns 404).
-      if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){
+      if(LOCAL_DEV){
         try{
-          const r=await fetch('../data/',{cache:'no-store',signal:AbortSignal.timeout(4000)});
+          const r=await fetch('../data/',{cache:'no-store',signal:timeoutSignal(4000)});
           if(r.ok && (r.headers.get('content-type')||'').includes('text/html')){
             const listing=await r.text();
             if(/Directory listing for/i.test(listing))exists=[...new DOMParser().parseFromString(listing,'text/html').querySelectorAll('a[href]')].some(a=>a.getAttribute('href').replace(/^\.\//,'')==='world.json');
@@ -288,7 +293,7 @@
       let world=S.world||preview,real=S.real;
       if(exists){
         try{
-          const r=await fetch('../data/world.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+          const r=await fetch('../data/world.json',{cache:LOCAL_DEV?'no-store':'default',signal:timeoutSignal(6000)});
           if(!r.ok)throw Error('No world data');
           const rows=await r.json();
           if(!Array.isArray(rows))throw Error('Invalid world data');
@@ -427,6 +432,6 @@
       const rect=$('earth-stage').getBoundingClientRect();
       return {x:rect.left+p.x,y:rect.top+p.y};
     },
-    snapshot:()=>({mode:S.mode,ready:!!S.globe&&$('globe-loading').hidden,cities:S.cities.length,real:S.real,published:[...S.published],rotating:S.rotating,view:S.globe?.pointOfView()})});
+    snapshot:()=>({mode:S.mode,ready:!!S.globe&&$('globe-loading').hidden,cities:S.cities.length,real:S.real,published:[...S.published],rings:S.globe?.ringsData().length||0,labels:S.globe?.htmlElementsData().filter(d=>d.showLabel).length||0,rotating:S.rotating,view:S.globe?.pointOfView()})});
   init();
 })();

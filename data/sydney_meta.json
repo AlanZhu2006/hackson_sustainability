@@ -1,0 +1,85 @@
+{
+ "id": "sydney",
+ "name": "Sydney \u00b7 CBD",
+ "country": "Australia",
+ "center": [
+  151.2093,
+  -33.8688
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  151.20010392753028,
+  -33.87648952415415,
+  151.21849607246975,
+  -33.86111047584585
+ ],
+ "lat": -33.8688,
+ "lon": 151.2093,
+ "tz_offset_h": 10,
+ "totals": {
+  "n_buildings": 1256,
+  "roof_area_m2": 969794.0,
+  "usable_area_m2": 499598.4,
+  "pv_kwp": 104915.7,
+  "annual_mwh": 124809.1,
+  "capex_usd": 157373496.0,
+  "unshaded_mwh": 170756.9,
+  "homes_powered": 12481,
+  "co2_t": 49924,
+  "avg_shade_loss": 0.216,
+  "naive_overestimate": 1.37
+ },
+ "monthly_mwh": [
+  13844.7,
+  12898.4,
+  10696.9,
+  8463.4,
+  5510.5,
+  5296.6,
+  5391.7,
+  6618.6,
+  11111.7,
+  13476.3,
+  15507.8,
+  15992.4
+ ],
+ "ghi_kwh_m2_year": 1746.7,
+ "unshaded_kwh_m2_year": 1746.8,
+ "irr_png": "sydney_irr.png",
+ "irr_bounds": [
+  151.20010392753028,
+  -33.87648952415415,
+  151.21849607246975,
+  -33.86111047584585
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 987494,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 4.0,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "sydney_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

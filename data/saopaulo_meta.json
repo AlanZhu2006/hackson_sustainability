@@ -1,0 +1,85 @@
+{
+ "id": "saopaulo",
+ "name": "S\u00e3o Paulo \u00b7 Paulista",
+ "country": "Brazil",
+ "center": [
+  -46.6559,
+  -23.5614
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -40,
+ "bbox": [
+  -46.664230107420565,
+  -23.56908952415415,
+  -46.64756989257944,
+  -23.553710475845847
+ ],
+ "lat": -23.5614,
+ "lon": -46.6559,
+ "tz_offset_h": -3,
+ "totals": {
+  "n_buildings": 4827,
+  "roof_area_m2": 1360401.0,
+  "usable_area_m2": 575590.2,
+  "pv_kwp": 120873.9,
+  "annual_mwh": 153034.9,
+  "capex_usd": 181310913.0,
+  "unshaded_mwh": 256347.4,
+  "homes_powered": 15303,
+  "co2_t": 61214,
+  "avg_shade_loss": 0.299,
+  "naive_overestimate": 1.68
+ },
+ "monthly_mwh": [
+  16158.7,
+  15275.6,
+  15091.3,
+  10720.0,
+  10335.8,
+  7613.2,
+  9427.5,
+  11109.7,
+  12566.9,
+  12811.2,
+  14942.1,
+  16982.9
+ ],
+ "ghi_kwh_m2_year": 1868.3,
+ "unshaded_kwh_m2_year": 1869.4,
+ "irr_png": "saopaulo_irr.png",
+ "irr_bounds": [
+  -46.664230107420565,
+  -23.56908952415415,
+  -46.64756989257944,
+  -23.553710475845847
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 1387310,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 6.7,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "saopaulo_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

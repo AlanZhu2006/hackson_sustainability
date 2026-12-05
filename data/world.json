@@ -42,7 +42,7 @@
   "lon": 36.817,
   "ghi_kwh_m2": 2182,
   "pv_kwh_kwp": 1955,
-  "twin": null
+  "twin": "nairobi"
  },
  {
   "name": "Lima",
@@ -114,7 +114,7 @@
   "lon": 31.236,
   "ghi_kwh_m2": 2081,
   "pv_kwh_kwp": 1865,
-  "twin": null
+  "twin": "cairo"
  },
  {
   "name": "Bogot\u00e1",
@@ -294,7 +294,7 @@
   "lon": -46.633,
   "ghi_kwh_m2": 1863,
   "pv_kwh_kwp": 1669,
-  "twin": null
+  "twin": "saopaulo"
  },
  {
   "name": "Mumbai",
@@ -366,7 +366,7 @@
   "lon": 3.379,
   "ghi_kwh_m2": 1775,
   "pv_kwh_kwp": 1590,
-  "twin": null
+  "twin": "lagos"
  },
  {
   "name": "Houston",
@@ -402,7 +402,7 @@
   "lon": 151.209,
   "ghi_kwh_m2": 1747,
   "pv_kwh_kwp": 1565,
-  "twin": null
+  "twin": "sydney"
  },
  {
   "name": "Dhaka",

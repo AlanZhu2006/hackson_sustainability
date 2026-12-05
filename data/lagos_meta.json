@@ -1,0 +1,85 @@
+{
+ "id": "lagos",
+ "name": "Lagos \u00b7 Victoria Island",
+ "country": "Nigeria",
+ "center": [
+  3.4219,
+  6.4281
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -20,
+ "bbox": [
+  3.4142160470074874,
+  6.420410475845848,
+  3.4295839529925125,
+  6.435789524154152
+ ],
+ "lat": 6.4281,
+ "lon": 3.4219,
+ "tz_offset_h": 1,
+ "totals": {
+  "n_buildings": 824,
+  "roof_area_m2": 339808.0,
+  "usable_area_m2": 202335.6,
+  "pv_kwp": 42490.5,
+  "annual_mwh": 60462.8,
+  "capex_usd": 63735714.0,
+  "unshaded_mwh": 62008.3,
+  "homes_powered": 6046,
+  "co2_t": 24185,
+  "avg_shade_loss": 0.021,
+  "naive_overestimate": 1.03
+ },
+ "monthly_mwh": [
+  5021.9,
+  4798.0,
+  5404.3,
+  5354.5,
+  5414.7,
+  4632.8,
+  4883.5,
+  5040.6,
+  4732.0,
+  5083.3,
+  5184.5,
+  4912.4
+ ],
+ "ghi_kwh_m2_year": 1808.4,
+ "unshaded_kwh_m2_year": 1810.3,
+ "irr_png": "lagos_irr.png",
+ "irr_bounds": [
+  3.4142160470074874,
+  6.420410475845848,
+  3.4295839529925125,
+  6.435789524154152
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 343069,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 2.4,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "lagos_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}

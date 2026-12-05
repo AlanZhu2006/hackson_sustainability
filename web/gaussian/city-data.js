@@ -1,6 +1,7 @@
 /* Flat, little-endian xyzi point clouds. Real datasets remain untouched;
    the deterministic preview is clearly marked as illustrative in metadata. */
 const DATA_ROOT = new URL('../../data/', import.meta.url);
+const LOCAL_DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(globalThis.location?.hostname || '');
 const ID = /^[a-zA-Z0-9_-]+$/;
 const SYNTHETIC_CACHE = new Map();
 const NYC = {id: 'nyc', name: 'New York · Midtown', country: 'USA'};
@@ -12,7 +13,7 @@ function assertNotAborted(signal) {
 
 async function fetchFile(name, signal) {
   assertNotAborted(signal);
-  const response = await fetch(new URL(name, DATA_ROOT), {cache: 'no-store', signal});
+  const response = await fetch(new URL(name, DATA_ROOT), {cache: LOCAL_DEV?'no-store':'default', signal});
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
   return response;
 }
@@ -22,7 +23,7 @@ async function fetchFile(name, signal) {
 // output is being written. On other static hosts, use the documented paths.
 async function filesPublished(signal) {
   // Only the local development server exposes a directory listing.
-  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return null;
+  if (!LOCAL_DEV) return null;
   try {
     const r = await fetch(DATA_ROOT, {cache: 'no-store', signal});
     if (!r.ok || !/text\/html/i.test(r.headers.get('content-type') || '')) return null;

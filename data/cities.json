@@ -45,13 +45,38 @@
   "country": "India"
  },
  {
+  "id": "nairobi",
+  "name": "Nairobi \u00b7 CBD",
+  "country": "Kenya"
+ },
+ {
+  "id": "saopaulo",
+  "name": "S\u00e3o Paulo \u00b7 Paulista",
+  "country": "Brazil"
+ },
+ {
   "id": "mexicocity",
   "name": "Mexico City \u00b7 Reforma",
   "country": "Mexico"
  },
  {
+  "id": "sydney",
+  "name": "Sydney \u00b7 CBD",
+  "country": "Australia"
+ },
+ {
   "id": "chicago",
   "name": "Chicago \u00b7 The Loop",
   "country": "USA"
+ },
+ {
+  "id": "cairo",
+  "name": "Cairo \u00b7 Downtown",
+  "country": "Egypt"
+ },
+ {
+  "id": "lagos",
+  "name": "Lagos \u00b7 Victoria Island",
+  "country": "Nigeria"
  }
 ]

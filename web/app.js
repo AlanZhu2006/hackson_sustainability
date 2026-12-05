@@ -23,6 +23,11 @@
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const icon = name => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const RAD = Math.PI / 180;
+  const LOCAL_DEV=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const timeoutSignal=ms=>{
+    if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);
+    const controller=new AbortController();setTimeout(()=>controller.abort(),ms);return controller.signal;
+  };
   const YEAR = 2025;
   const DAY_MS = 86400000;
   const DATE_START = Date.UTC(YEAR, 0, 1);
@@ -47,20 +52,26 @@
   // ----------------------------- Data ----------------------------------
   async function getJSON(url, options = {}) {
     // Avoid using a stale cached cities list while the engine publishes files.
-    const response = await fetch(url, {cache:'no-store', ...options});
+    const response = await fetch(url, {cache:LOCAL_DEV?'no-store':'default', ...options});
     if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + url);
     return response.json();
   }
 
-  async function listCities() {
+  let manifestRequest=null,manifestAt=0;
+  function listCities(){
+    if(manifestRequest&&Date.now()-manifestAt<3000)return manifestRequest;
+    manifestAt=Date.now();manifestRequest=readPublishedCities();
+    return manifestRequest;
+  }
+  async function readPublishedCities() {
     let publishedFiles = null;
     // Python's static demo server exposes its directory listing. Check it first
     // to avoid expected 404s during the parallel engine build. On other servers,
     // just attempt the documented JSON endpoint.
     try {
       // GitHub Pages does not serve directory listings; trust cities.json there.
-      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return await readCityManifest();
-      const response = await fetch('../data/', {cache:'no-store', signal:AbortSignal.timeout(4000)});
+      if (!LOCAL_DEV) return await readCityManifest();
+      const response = await fetch('../data/', {cache:'no-store', signal:timeoutSignal(4000)});
       if (response.ok && (response.headers.get('content-type') || '').includes('text/html')) {
         const listing = await response.text();
         if (/Directory listing for/i.test(listing)) {
@@ -75,9 +86,9 @@
 
   async function readCityManifest(publishedFiles = null) {
     try {
-      const result = await getJSON('../data/cities.json', {signal:AbortSignal.timeout(4500)});
+      const result = await getJSON('../data/cities.json', {signal:timeoutSignal(4500)});
       const rows = Array.isArray(result) ? result : result.cities || result.ids || [];
-      return rows.map(c=>typeof c==='string'?{id:c,name:c}:c).filter(c => c && /^[a-zA-Z0-9_-]+$/.test(c.id) && c.name &&
+      return rows.map(c=>typeof c==='string'?{id:c,name:c}:c).filter(c => c && typeof c.id==='string' && /^[a-zA-Z0-9_-]+$/.test(c.id) && c.name &&
         (!publishedFiles || (publishedFiles.has(c.id+'_meta.json') && publishedFiles.has(c.id+'_buildings.geojson'))));
     } catch (_) { return null; }
   }
@@ -86,7 +97,7 @@
   async function getCityMeta(id) {
     const cached=metaCache.get(id);
     if(cached && Date.now()-cached.at<25000)return cached.promise;
-    const promise=getJSON('../data/'+encodeURIComponent(id)+'_meta.json',{signal:AbortSignal.timeout(20000)});
+    const promise=getJSON('../data/'+encodeURIComponent(id)+'_meta.json',{signal:timeoutSignal(20000)});
     const entry={at:Date.now(),promise};
     metaCache.set(id,entry);
     try{return await promise;}catch(error){if(metaCache.get(id)===entry)metaCache.delete(id);throw error;}
@@ -343,10 +354,13 @@
         const id=encodeURIComponent(city.id);
         const [meta,geo] = await Promise.all([
           getCityMeta(city.id),
-          getJSON('../data/'+id+'_buildings.geojson',{signal:AbortSignal.timeout(30000)})
+          getJSON('../data/'+id+'_buildings.geojson',{signal:timeoutSignal(30000)})
         ]);
         loaded={meta,geo,mock:false};
       }
+      // The renderer bundles download concurrently with the selected
+      // city's metadata/geometry. Do not initialize WebGL before they settle.
+      if(options.libraries)await options.libraries;
       if (token!==S.cityToken) return false;
       progress('Preparing 3D rooftop geometry…');
       const normal=normaliseData(loaded.meta,loaded.geo);
@@ -361,8 +375,8 @@
       if (loaded.mock) S.raster=rasterFromMock(S.buildings,S.meta.irr_bounds);
       else if (typeof S.meta.irr_png==='string' && S.meta.irr_png.trim()) {
         // The contract names a relative PNG under data/. Resolve it there.
-        const name=S.meta.irr_png.replace(/^\.\//,'').replace(/^data\//,'');
-        S.rasterURL=/^https?:\/\//i.test(name) ? name : '../data/'+name;
+        const name=S.meta.irr_png.trim().split('/').pop();
+        if(/^[a-zA-Z0-9_-]+\.png$/i.test(name))S.rasterURL='../data/'+encodeURIComponent(name);
       }
       updateCityUI();
       updateSun(true);
@@ -1232,7 +1246,7 @@
   let cityLibraryPromise;
   async function openTwin(id,onProgress) {
     onProgress?.('Loading the city renderer…');
-    await (cityLibraryPromise ||= loadCityLibraries());
+    const libraries=(cityLibraryPromise ||= loadCityLibraries());
     const cities = await listCities() || [];
     const city = cities.find(c=>c.id===id);
     if (!city && id!=='nyc') return false;
@@ -1242,12 +1256,12 @@
       resetCamera(false);
       return true;
     }
-    if (await loadCity(city || SAMPLE_CITIES[0],{initial:!S.ready,onProgress})) return true;
+    if (await loadCity(city || SAMPLE_CITIES[0],{initial:!S.ready,onProgress,libraries})) return true;
     // A partially-published NYC can still be explored in the labeled preview.
     if (id==='nyc') {
       S.cities = [...cities.filter(c=>c.id!=='nyc'), ...SAMPLE_CITIES];
       cityOptions();
-      return loadCity(SAMPLE_CITIES[0],{initial:!S.ready,onProgress});
+      return loadCity(SAMPLE_CITIES[0],{initial:!S.ready,onProgress,libraries});
     }
     return false;
   }
