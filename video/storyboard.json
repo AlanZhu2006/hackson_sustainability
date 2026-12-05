@@ -1,0 +1,110 @@
+{
+  "title": "SolarTwin — every rooftop's true solar potential",
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_seconds": 90
+  },
+  "design": "Quiet, precise, premium. Inter, near-black #07080B, warm accent #F5B84A, data colour only. Letterboxed composition.",
+  "shots": [
+    {
+      "start": 0,
+      "end": 6,
+      "name": "Cold open",
+      "visual": "Procedural sunrise light sweep, restrained typography",
+      "captions": [
+        "Every city is a power plant."
+      ]
+    },
+    {
+      "start": 6,
+      "end": 14,
+      "name": "Where",
+      "visual": "Real rotating globe stills; slow camera push toward the world",
+      "captions": [
+        "Most of it sits in the shade."
+      ]
+    },
+    {
+      "start": 14,
+      "end": 26,
+      "name": "Shadows / New York",
+      "visual": "Fly-in from earth to Midtown, followed by 12 real June 21 shadow views, 07:00–18:00",
+      "captions": [
+        "We ray-trace 8,760 hours of real weather",
+        "against every building."
+      ]
+    },
+    {
+      "start": 26,
+      "end": 36,
+      "name": "The number",
+      "visual": "Unshaded vs. shadow-aware annual modeled yield; count-up numbers then loss",
+      "captions": [
+        "If shadows are ignored",
+        "258.5 GWh/yr",
+        "Real",
+        "138.2 GWh/yr",
+        "−47%",
+        "Capital is priced on the wrong number."
+      ],
+      "source": "data/nyc_meta.json: totals.unshaded_mwh=258459.3; totals.annual_mwh=138174.3; rounded loss=47%"
+    },
+    {
+      "start": 36,
+      "end": 48,
+      "name": "Plan",
+      "visual": "Four real budget settings with roof highlights, captured UI and verified plan summaries",
+      "captions": [
+        "Which roofs first — ranked by return."
+      ]
+    },
+    {
+      "start": 48,
+      "end": 64,
+      "name": "Photos to power",
+      "visual": "Real CityGaussian campus orbit from three photographed angles, matched annual sunlight, live sun sweep (07:00–18:00), and 13:00 instantaneous solar power mode",
+      "captions": [
+        "Real 3D capture.",
+        "Every Gaussian knows its sunlight.",
+        "Lighting is energy."
+      ],
+      "source": "data/gs/sciart_meta.json"
+    },
+    {
+      "start": 64,
+      "end": 74,
+      "name": "Scale",
+      "visual": "Grid montage of real city twin stills; scale statistics",
+      "captions": [
+        "17 districts",
+        "6 continents",
+        "1.2 T shadow rays",
+        "~4 s per district on one GPU"
+      ],
+      "source": "User-supplied project scale facts; data/cities.json and per-city metadata"
+    },
+    {
+      "start": 74,
+      "end": 84,
+      "name": "Who pays",
+      "visual": "Three clean typographic columns, no market-size claims",
+      "captions": [
+        "Solar installers — qualified leads",
+        "Cities — SDG 7 · 11 · 13 climate plans",
+        "Lenders & insurers — bankable yield"
+      ]
+    },
+    {
+      "start": 84,
+      "end": 90,
+      "name": "End card",
+      "visual": "Simple sun mark, SolarTwin wordmark, URL, fade to black",
+      "captions": [
+        "Every rooftop's true solar potential.",
+        "alanzhu2006.github.io/hackthon_sustainability"
+      ]
+    }
+  ]
+}

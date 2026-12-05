@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SolarTwin — Investor film</title>
+<style>@font-face{font-family:Inter;src:url('../web/vendor/inter-latin.woff2') format('woff2');font-weight:100 900}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07080b}canvas{display:block;width:1920px;height:1080px}</style></head>
+<body><canvas id="film" width="1920" height="1080"></canvas><script>
+'use strict';
+const W=1920,H=1080,BG='#07080B',WHITE='#f4f5f7',MUTED='#9BA1AD',ACCENT='#F5B84A',LINE='#292b32';
+const canvas=document.querySelector('canvas'), out=canvas.getContext('2d',{alpha:false});
+const layers=[document.createElement('canvas'),document.createElement('canvas')];layers.forEach(c=>{c.width=W;c.height=H});
+let c=out,assets={},IMG={},main={},gs={},cityNames={nyc:'New York',tokyo:'Tokyo',barcelona:'Barcelona',dubai:'Dubai',nairobi:'Nairobi',saopaulo:'São Paulo',sydney:'Sydney',shanghai:'Shanghai',london:'London'};
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},ease=x=>1-Math.pow(1-clamp(x),3),p2=n=>String(n).padStart(2,'0');
+const fade=(t,begin,end,edge=.5)=>smooth((t-begin)/edge)*smooth((end-t)/edge);
+function rect(x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}
+function line(x,y,x2,y2,stroke=LINE,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+function text(s,x,y,size=46,options={}){const{color=WHITE,weight=600,align='left',alpha=1,tracking=-.025,maxWidth}=options;c.save();c.globalAlpha*=alpha;c.fillStyle=color;c.font=`${weight} ${size}px Inter, sans-serif`;c.textAlign=align;c.textBaseline='alphabetic';c.letterSpacing=`${size*tracking}px`;if(maxWidth)c.fillText(s,x,y,maxWidth);else c.fillText(s,x,y);c.restore()}
+function lines(s,x,y,size,opts={}){s.split('\n').forEach((v,i)=>text(v,x,y+i*size*1.08,size,opts))}
+function eyebrow(s,x=96,y=84,alpha=1){text(s,x,y,18,{color:MUTED,weight:500,tracking:.15,alpha})}
+function label(s,x,y,opts={}){text(s,x,y,20,{color:MUTED,weight:500,tracking:.08,...opts})}
+function sun(x,y,r,alpha=1,stroke=ACCENT){c.save();c.globalAlpha*=alpha;c.strokeStyle=stroke;c.lineWidth=2.7;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;line(x+Math.cos(a)*r*1.52,y+Math.sin(a)*r*1.52,x+Math.cos(a)*r*2.02,y+Math.sin(a)*r*2.02,stroke,2.7)}c.restore()}
+function base(){rect(0,0,W,H,BG)}
+function gradient(x,y,x2,y2,stops){const g=c.createLinearGradient(x,y,x2,y2);stops.forEach(([p,color])=>g.addColorStop(p,color));return g}
+function roundclip(x,y,w,h,r=18){c.beginPath();c.roundRect(x,y,w,h,r);c.clip()}
+function has(n){return !!IMG[n]}
+function source(n){return IMG[n]}
+// Source crop fractions or full captured frame. Ken-Burns camera is applied inside the destination mask.
+function image(n,x,y,w,h,crop=null,zoom=1,dx=0,dy=0,alpha=1,rad=0){let im=source(n);if(!im)return;c.save();if(rad)roundclip(x,y,w,h,rad);else{c.beginPath();c.rect(x,y,w,h);c.clip()}c.globalAlpha*=alpha;let [sx,sy,sw,sh]=crop?crop.map((v,i)=>v*(i%2?im.height:im.width)):[0,0,im.width,im.height];const aspect=w/h,sa=sw/sh;if(sa>aspect){const nw=sh*aspect;sx+=(sw-nw)*.5;sw=nw}else{const nh=sw/aspect;sy+=(sh-nh)*.5;sh=nh}const ow=sw,oh=sh;sw/=zoom;sh/=zoom;sx+=(ow-sw)*.5+dx*ow;sy+=(oh-sh)*.5+dy*oh;sx=clamp(sx,0,im.width-sw);sy=clamp(sy,0,im.height-sh);c.drawImage(im,sx,sy,sw,sh,x,y,w,h);c.restore()}
+function blend(names,u,fn,continuous=true){names=names.filter(has);if(!names.length)return;let z=clamp(u)*Math.max(0,names.length-1),i=Math.min(names.length-1,Math.floor(z)),j=Math.min(names.length-1,i+1),f=z-i;f=continuous?smooth(f):smooth((f-.74)/.26);fn(names[i],1);if(j!==i&&f>.001)fn(names[j],f)}
+function frame(x,y,w,h,r=20){c.save();c.beginPath();c.roundRect(x+.5,y+.5,w-1,h-1,r);c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=1.5;c.stroke();c.restore()}
+function bottomCaption(s,a=1,size=56){text(s,96,966,size,{alpha:a});}
+function shotLabel(s){line(96,105,1824,105,'#272a31');eyebrow('SOLARTWIN  /  '+s)}
+function sunrise(t){base();let u=clamp(t/6),l=ease(u);const cx=960,cy=2300-140*l,R=1550;const top=cy-R;
+  const glow=c.createRadialGradient(cx,top,0,cx,top,880);glow.addColorStop(0,`rgba(245,184,74,${.27*l})`);glow.addColorStop(.30,`rgba(180,108,40,${.12*l})`);glow.addColorStop(1,'rgba(7,8,11,0)');rect(0,0,W,H,glow);
+  c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle='#08090c';c.fill();c.strokeStyle=`rgba(245,184,74,${.38*l})`;c.lineWidth=2;c.stroke();
+  let sunR=69;let sy=top+sunR-156*smooth((t-.3)/4.9);c.save();c.beginPath();c.rect(0,0,W,top+1);c.clip();c.beginPath();c.arc(cx,sy,sunR,0,Math.PI*2);c.fillStyle=`rgba(245,184,74,${.75*l})`;c.fill();c.restore();
+  // A curved horizon is the only movement besides the typography.
+  const ta=smooth((t-1.15)/1.1);lines('Every city is a\npower plant.',960,465+15*(1-ta),104,{align:'center',alpha:ta,weight:600});
+  text('SOLARTWIN',960,150,19,{align:'center',color:MUTED,tracking:.23,weight:500,alpha:smooth(t/.9)});
+}
+function globe(t){base();const u=clamp((t-6)/8);let names=Object.keys(IMG).filter(n=>/^globe_\d/.test(n)).sort();let dive=smooth((u-.86)/.14);let z=1.02+.14*u+.65*dive;
+  blend(names,u,(n,a)=>image(n,640,80,1280,920,[.42,.085,.58,.78],z,-.025*u-.12*dive,-.006-.10*dive, a));
+  rect(0,0,1100,H,gradient(0,0,1100,0,[[0,BG],[.52,BG],[.80,'rgba(7,8,11,.8)'],[1,'rgba(7,8,11,0)']]));
+  rect(0,0,W,180,gradient(0,0,0,180,[[0,BG],[1,'rgba(7,8,11,0)']]));rect(0,880,W,200,gradient(0,880,0,1080,[[0,'rgba(7,8,11,0)'],[1,BG]]));
+  const a=smooth((t-6)/.8)*(1-.64*dive);eyebrow('01  /  WHERE',96,152,a);lines('Most of it sits\nin the shade.',96,460+16*(1-a),92,{alpha:a});text('Earth imagery: NASA Blue Marble',96,944,18,{color:MUTED,weight:400,tracking:0,alpha:.7});
+}
+function shadows(t){base();shotLabel('02  /  SHADOWS');const u=clamp((t-15.7)/10.3);const names=Array.from({length:12},(_,i)=>has('clean_shadow_'+p2(i+7))?'clean_shadow_'+p2(i+7):'shadow_'+p2(i+7));
+  // The source geometry and sun positions are genuine application renders, interpolated only by crossfade.
+  blend(names,u,(n,a)=>{let clean=n.startsWith('clean');image(n,96,132,1728,732,clean?[.02,.085,.96,.86]:[.262,.081,.738,.694],1.01+.065*u,.009*u,clean?-.105:0,a,18)});
+  // A short genuine application-wide reveal establishes the product UI,
+  // then its panel-free capture becomes the cinematic shadow sequence.
+  const ui=1-smooth((t-15.15)/.75);if(ui>0&&(has('nyc_app')||has('shadow_07'))){c.save();c.globalAlpha=ui;rect(96,132,1728,732,BG);image(has('nyc_app')?'nyc_app':'shadow_07',309,132,1302,732,null,1,0,0,1,14);frame(309,132,1302,732,14);c.restore()}frame(96,132,1728,732);
+  c.save();c.globalAlpha=1-ui;rect(96,132,1728,110,gradient(96,132,96,242,[[0,'rgba(7,8,11,.68)'],[1,'rgba(7,8,11,0)']]));eyebrow('NEW YORK  ·  MIDTOWN',124,176);label('JUN 21',1792,176,{align:'right',color:WHITE});c.restore();
+  // Display the captured discrete sample times, not invented irradiance statistics.
+  let hour=7+Math.round(11*u);text(p2(hour)+':00',1788,815,64,{align:'right',color:WHITE,alpha:1-ui});
+  const cap1=1-smooth((t-19.7)/.5),cap2=smooth((t-20.0)/.5);bottomCaption('We ray-trace 8,760 hours of real weather',cap1,54);bottomCaption('against every building.',cap2,64);
+  text('Imagery: Esri, Maxar, Earthstar · Buildings: OpenStreetMap',1824,993,15,{align:'right',color:'#727782',weight:400,tracking:0});line(96,1015,1824,1015,LINE,2);line(96,1015,96+1728*u,1015,ACCENT,2);c.beginPath();c.arc(96+1728*u,1015,5,0,2*Math.PI);c.fillStyle=ACCENT;c.fill();
+}
+function number(t){base();const k=t-26;shotLabel('NEW YORK  /  ANNUAL YIELD');
+  // A dark sliver of captured city geometry adds spatial context without competing with the number.
+  image(has('clean_shadow_13')?'clean_shadow_13':'shadow_13',1200,120,720,800,has('clean_shadow_13')?[.45,.1,.55,.8]:[.62,.09,.38,.64],1.08+.04*k/10,0,0,.21);
+  rect(1115,100,805,880,gradient(1115,0,1920,0,[[0,BG],[.2,'rgba(7,8,11,.88)'],[1,'rgba(7,8,11,.1)']]));rect(1120,760,800,320,gradient(0,760,0,1080,[[0,'rgba(7,8,11,0)'],[1,BG]]));
+  const before=258.5,real=138.2;let trans=smooth((k-3.1)/.78),loss=smooth((k-6.3)/.62),enter=ease(k/.62),a=1-loss;
+  text('IF SHADOWS ARE IGNORED',96,305,25,{color:MUTED,tracking:.13,weight:500,alpha:1-trans});text('REAL · SHADOW-AWARE',96,305,25,{color:ACCENT,tracking:.13,weight:500,alpha:trans*a});
+  const n=lerp(before*enter,real,trans);text(n.toFixed(1),90,592-25*loss,242,{color:trans>.5?ACCENT:WHITE,alpha:a,weight:600,tracking:-.048});text('GWh/yr',100,682-25*loss,62,{color:MUTED,alpha:a,weight:400});
+  rect(100,753,1180,5,'#25272d');rect(100,753,1180*(n/before),5,trans>.5?ACCENT:WHITE);
+  text('−47%',88,604+20*(1-loss),266,{color:ACCENT,alpha:loss,tracking:-.055});text('Capital is priced on the wrong number.',96,899,62,{alpha:smooth((k-7.15)/.7)});
+}
+function plan(t){base();shotLabel('03  /  PLAN');let k=t-36;const names=['plan_00','plan_01','plan_02','plan_03'].filter(has);let index=Math.min(names.length-1,Math.floor(k/3));let phase=k%3;const name=names[Math.max(0,index)],prev=names[Math.max(0,index-1)];const a=index>0?smooth(phase/.43):1;
+  const draw=(n,opacity)=>image(n,634,132,1190,754,[.26,.081,.70,.91],1.025+.016*clamp(k/12),.008*k/12,-.025,opacity,18);
+  if(prev)draw(prev,1);if(name)draw(name,a);frame(634,132,1190,754);
+  // Numbers are copied verbatim from the UI manifest at each actual budget.
+  const snap=main[name]?.ui||{};const state=main[name]?.state||{};const frac=state.budget/(state.totals?.capex_usd||1);
+  eyebrow('INVESTMENT BUDGET',96,204);text(snap['budget-label']||'—',91,320,105,{color:ACCENT,tracking:-.045});
+  line(96,367,550,367,'#2c2e36',4);line(96,367,96+454*clamp(frac),367,ACCENT,4);c.beginPath();c.arc(96+454*clamp(frac),367,8,0,Math.PI*2);c.fillStyle=ACCENT;c.fill();
+  const sep=(y)=>line(96,y,550,y,'#25272d');sep(411);let roofs=snap['selected-count']?.replace(' roofs selected','')||'—';text(roofs,96,500,79,{tracking:-.035});label('ROOFS SELECTED',96,537);sep(568);
+  text(snap['plan-energy']||'—',96,655,61);label('GWh/yr',96,690,{tracking:0});text(snap['plan-homes']||'—',323,655,61);label('HOMES',323,690);sep(720);
+  text(snap['plan-payback']||'—',96,804,61);label('AVG. PAYBACK',96,839);bottomCaption('Which roofs first — ranked by return.',1,61);text('Imagery: Esri, Maxar, Earthstar · Buildings: OpenStreetMap',1824,1018,15,{align:'right',color:'#727782',weight:400,tracking:0});
+}
+function gaussian(t){base();shotLabel('04  /  FROM PHOTOS TO POWER');const k=t-48;let photo=Object.keys(IMG).filter(n=>/^gs_photo_\d/.test(n)).sort();if(has('gs_photo_match'))photo.push('gs_photo_match');let live=Object.keys(IMG).filter(n=>/^gs_live_\d/.test(n)).sort();let annual=Object.keys(IMG).filter(n=>/^gs_solar_\d/.test(n)).sort();let p=clamp(k/16);let names=photo;let caption='Real 3D\ncapture.';let sub='CITYGAUSSIAN  /  SCI-ART';let phase=clamp(k/5.7);let alpha=1;
+  // Same matched orbit angle across photo/annual/live, crossfading only actual pixels.
+  const draw=(n,a)=>image(n,625,115,1295,840,[.255,.04,.745,.93],1.02+.075*p,-.012,0,a);
+  if(k<5.8){blend(photo,phase,draw,true)}else if(k<10.9){caption='Every Gaussian\nknows its\nsunlight.';sub='ANNUAL SUNLIGHT';const a=smooth((k-5.8)/.75);if(photo.length)draw(photo.at(-1),1);if(annual.length)draw(annual[0],a);}
+  else{caption='Lighting\nis energy.';sub='LIVE SUN  /  HOURLY RELIGHTING';const a=smooth((k-10.9)/.6);if(annual.length)draw(annual[0],1);if(live.length){const exit=has('gs_energy_13')?14.8:16;blend(live,clamp((k-11)/(exit-11)),(n,b)=>draw(n,b*a),true);if(has('gs_energy_13')&&k>=14.8){draw('gs_energy_13',smooth((k-14.8)/.55));sub='LIVE SUN  /  INSTANTANEOUS POWER';}}else{if(annual.length)draw(annual[0],1);sub='ANNUAL SUNLIGHT'}}
+  rect(0,115,885,840,gradient(0,0,885,0,[[0,BG],[.57,BG],[.87,'rgba(7,8,11,.7)'],[1,'rgba(7,8,11,0)']]));
+  rect(625,115,1295,100,gradient(0,115,0,215,[[0,BG],[1,'rgba(7,8,11,0)']]));rect(625,845,1295,155,gradient(0,845,0,1000,[[0,'rgba(7,8,11,0)'],[1,BG]]));
+  let local=k<5.8?k:k<10.9?k-5.8:k-10.9;alpha=smooth(local/.48);eyebrow(sub,96,312,alpha);lines(caption,96,440+10*(1-alpha),k<5.8?94:81,{alpha});
+  if(k>=10.9&&live.length){let exit=has('gs_energy_13')?14.8:16;let i=Math.round(clamp((k-11)/(exit-11))*(live.length-1));text((has('gs_energy_13')&&k>=14.8?'13':live[i].slice(-2))+':00',1800,899,42,{align:'right',color:WHITE,alpha});}
+  text('UrbanScene3D · CityGaussian (Liu et al., ECCV 2024)',96,958,18,{color:MUTED,tracking:0,weight:400});
+}
+function scale(t){base();shotLabel('05  /  SCALE');const k=t-64;let cities=['nyc','tokyo','barcelona','nairobi','saopaulo','sydney'];cities=cities.filter(id=>has('clean_city_'+id)||has('city_'+id));if(cities.length<6){for(let id of Object.keys(cityNames))if(!cities.includes(id)&&(has('city_'+id)||has('clean_city_'+id)))cities.push(id)}cities=cities.slice(0,6);
+  const tileW=560,tileH=286,gap=24;for(let i=0;i<cities.length;i++){const id=cities[i],col=i%3,row=Math.floor(i/3),x=96+col*(tileW+gap),y=126+row*(tileH+gap),a=smooth((k-i*.12)/.55);const n=has('clean_city_'+id)?'clean_city_'+id:'city_'+id;image(n,x,y,tileW,tileH,n.startsWith('clean')?[.12,.08,.82,.82]:[.262,.09,.738,.68],1.03+.04*clamp(k/10),0,0,a,15);c.save();roundclip(x,y,tileW,tileH,15);rect(x,y+tileH-87,tileW,87,gradient(0,y+tileH-87,0,y+tileH,[[0,'rgba(7,8,11,0)'],[1,'rgba(7,8,11,.88)']]));c.restore();text(cityNames[id],x+20,y+tileH-22,25,{alpha:a});frame(x,y,tileW,tileH,15)}
+  line(96,757,1824,757,LINE);let stats=[['17','districts'],['6','continents'],['1.2 T','shadow rays'],['~4 s','per district · one GPU']];for(let i=0;i<4;i++){let x=96+i*438,a=smooth((k-2.2-i*.35)/.65);if(i)line(x-24,787,x-24,978,LINE);text(stats[i][0],x,909,110,{color:i===2?ACCENT:WHITE,alpha:a,tracking:-.045});label(stats[i][1],x,956,{alpha:a,tracking:0});}text('Imagery: Esri, Maxar, Earthstar · Buildings: OpenStreetMap',1824,1018,15,{align:'right',color:'#727782',weight:400,tracking:0});
+}
+function icon(kind,x,y){c.save();c.strokeStyle=ACCENT;c.lineWidth=3;c.lineCap='round';c.lineJoin='round';let path=(p)=>{c.beginPath();p.forEach(([a,b],i)=>i?c.lineTo(x+a,y+b):c.moveTo(x+a,y+b));c.stroke()};
+  if(kind===0){path([[-44,19],[-44,-8],[0,-42],[44,-8],[44,19]]);path([[-25,30],[-25,1],[25,1],[25,30],[-25,30]]);path([[-25,16],[25,16]]);path([[-4,1],[-4,30]])}
+  if(kind===1){path([[-42,34],[-42,-3],[-18,-3],[-18,34],[-18,-38],[15,-38],[15,34],[15,-10],[42,-10],[42,34],[-42,34]]);path([[-8,-22],[5,-22]]);path([[-8,-3],[5,-3]]);path([[-8,16],[5,16]])}
+  if(kind===2){path([[-35,-25],[0,-41],[35,-25],[35,1],[28,17],[0,38],[-28,17],[-35,1],[-35,-25]]);path([[-16,0],[-4,12],[18,-12]])}c.restore()}
+function pays(t){base();shotLabel('06  /  CUSTOMERS');const k=t-74;const a=smooth(k/.7);text('Who pays.',960,263,103,{align:'center',alpha:a});
+  const groups=[['Solar installers','Qualified leads'],['Cities','SDG 7 · 11 · 13\nclimate plans'],['Lenders & insurers','Bankable yield']];
+  for(let i=0;i<3;i++){const x=96+i*584,aa=smooth((k-.7-i*.8)/.75),yy=22*(1-aa);c.save();c.globalAlpha=aa;line(x,367+yy,x+560,367+yy,'#393b43');line(x,367+yy,x+86,367+yy,ACCENT,3);icon(i,x+64,489+yy);text(groups[i][0],x,632+yy,i===2?44:52);lines(groups[i][1],x,713+yy,39,{color:MUTED,weight:400,tracking:-.01});c.restore();if(i>0)line(x-24,367,x-24,825,LINE)}
+}
+function ending(t){base();const k=t-84,a=smooth(k/.9)*smooth((90-t)/.75);sun(960,300,44,a);c.save();c.font='600 150px Inter';c.letterSpacing='-8.25px';let ww=c.measureText('SolarTwin.').width,sw=c.measureText('SolarTwin').width;c.restore();text('SolarTwin',960-ww/2,505,150,{alpha:a,tracking:-.055});text('.',960-ww/2+sw,505,150,{color:ACCENT,alpha:a,tracking:-.055});text('Every rooftop’s true solar potential.',960,641,58,{align:'center',alpha:a,weight:500,tracking:-.025});text('alanzhu2006.github.io/hackthon_sustainability',960,795,33,{align:'center',color:MUTED,alpha:a,weight:400,tracking:0});}
+const sequence=[{s:0,e:6,f:sunrise},{s:6,e:14,f:globe},{s:14,e:26,f:shadows},{s:26,e:36,f:number},{s:36,e:48,f:plan},{s:48,e:64,f:gaussian},{s:64,e:74,f:scale},{s:74,e:84,f:pays},{s:84,e:90,f:ending}];
+window.renderAt=(t)=>{t=clamp(Number(t),0,90);let ix=sequence.findIndex(o=>t<o.e);if(ix<0)ix=sequence.length-1;let sc=sequence[ix];c=out;c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);sc.f(t); // Crossfade selected beats over 0.7 seconds. No wall-clock animation.
+  if(ix>0&&t-sc.s<.65){const ctx=layers[0].getContext('2d',{alpha:false});c=ctx;ctx.globalAlpha=1;sequence[ix-1].f(Math.min(sequence[ix-1].e-.001,t));c=out;c.save();c.globalAlpha=1-smooth((t-sc.s)/.65);c.drawImage(layers[0],0,0);c.restore()}
+  c=out;rect(0,0,W,28,BG);rect(0,H-28,W,28,BG);return true;};
+window.renderBatch=(first,count,fps=30,q=.94)=>{let result=[];for(let i=0;i<count;i++){window.renderAt((first+i)/fps);result.push(canvas.toDataURL('image/jpeg',q).split(',')[1])}return result};
+window.ready=(async()=>{await document.fonts.load('600 100px Inter');await document.fonts.load('400 40px Inter');await document.fonts.ready;assets=await (await fetch('assets.json',{cache:'no-store'})).json();main=assets.main||{};gs=assets.gs||{};await Promise.all(Object.entries(assets.images).map(async([name,url])=>{const im=new Image();im.src=url;try{await im.decode();IMG[name]=im}catch(err){console.error(name,err)}}));window.renderAt(0);return true})();
+</script></body></html>

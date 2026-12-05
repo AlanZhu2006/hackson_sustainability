@@ -7,7 +7,12 @@ web/tests/*.log
 .d2/
 engine/cache/
 engine/retry_fetch.log
-design/
 video/*
 !video/solartwin_demo.mp4
 !video/poster.jpg
+!video/*.py
+!video/*.sh
+!video/film.html
+!video/storyboard.json
+!video/assets.json
+!video/README.md

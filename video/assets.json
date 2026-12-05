@@ -1,0 +1,2277 @@
+{
+  "images": {
+    "gs_live_13": "captures-final/gs_live_13.jpg",
+    "clean_shadow_14": "captures-final/clean_shadow_14.jpg",
+    "clean_shadow_17": "captures-final/clean_shadow_17.jpg",
+    "clean_shadow_08": "captures-final/clean_shadow_08.jpg",
+    "gs_live_07": "captures-final/gs_live_07.jpg",
+    "clean_city_shanghai": "captures-final/clean_city_shanghai.jpg",
+    "clean_city_barcelona": "captures-final/clean_city_barcelona.jpg",
+    "globe_05": "captures-final/globe_05.jpg",
+    "clean_city_sydney": "captures-final/clean_city_sydney.jpg",
+    "globe_08": "captures-final/globe_08.jpg",
+    "globe_03": "captures-final/globe_03.jpg",
+    "plan_02": "captures-final/plan_02.jpg",
+    "clean_shadow_12": "captures-final/clean_shadow_12.jpg",
+    "clean_shadow_07": "captures-final/clean_shadow_07.jpg",
+    "gs_photo_00": "captures-final/gs_photo_00.jpg",
+    "plan_00": "captures-final/plan_00.jpg",
+    "gs_photo_match": "captures-final/gs_photo_match.jpg",
+    "globe_07": "captures-final/globe_07.jpg",
+    "gs_live_18": "captures-final/gs_live_18.jpg",
+    "clean_shadow_10": "captures-final/clean_shadow_10.jpg",
+    "clean_city_london": "captures-final/clean_city_london.jpg",
+    "gs_photo_01": "captures-final/gs_photo_01.jpg",
+    "globe_06": "captures-final/globe_06.jpg",
+    "clean_shadow_11": "captures-final/clean_shadow_11.jpg",
+    "gs_live_16": "captures-final/gs_live_16.jpg",
+    "globe_00": "captures-final/globe_00.jpg",
+    "clean_shadow_13": "captures-final/clean_shadow_13.jpg",
+    "gs_photo_02": "captures-final/gs_photo_02.jpg",
+    "gs_energy_13": "captures-final/gs_energy_13.jpg",
+    "clean_city_dubai": "captures-final/clean_city_dubai.jpg",
+    "plan_01": "captures-final/plan_01.jpg",
+    "clean_shadow_16": "captures-final/clean_shadow_16.jpg",
+    "clean_city_nairobi": "captures-final/clean_city_nairobi.jpg",
+    "clean_city_tokyo": "captures-final/clean_city_tokyo.jpg",
+    "gs_live_10": "captures-final/gs_live_10.jpg",
+    "plan_03": "captures-final/plan_03.jpg",
+    "globe_01": "captures-final/globe_01.jpg",
+    "clean_city_saopaulo": "captures-final/clean_city_saopaulo.jpg",
+    "globe_04": "captures-final/globe_04.jpg",
+    "globe_02": "captures-final/globe_02.jpg",
+    "clean_shadow_18": "captures-final/clean_shadow_18.jpg",
+    "nyc_app": "captures-final/nyc_app.jpg",
+    "clean_shadow_15": "captures-final/clean_shadow_15.jpg",
+    "clean_city_nyc": "captures-final/clean_city_nyc.jpg",
+    "clean_shadow_09": "captures-final/clean_shadow_09.jpg",
+    "gs_solar_00": "captures-final/gs_solar_00.jpg"
+  },
+  "main": {
+    "globe_00": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 97,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -53.58929927691847,
+        "altitude": 1.6399999999999992
+      }
+    },
+    "globe_01": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 123,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -51.970952356428256,
+        "altitude": 1.6399999999999992
+      }
+    },
+    "globe_02": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 146,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -50.01239763306907,
+        "altitude": 1.6399999999999992
+      }
+    },
+    "globe_03": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 173,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -47.91690365853782,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "globe_04": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 197,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -46.029857261270905,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "globe_05": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 223,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -43.98129471876595,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "globe_06": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 244,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -42.140425303226806,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "globe_07": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 271,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -40.02834683014589,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "globe_08": {
+      "mode": "globe",
+      "beat": 1,
+      "story": false,
+      "ready": true,
+      "cities": 81,
+      "real": true,
+      "published": [
+        "nyc",
+        "tokyo",
+        "barcelona",
+        "london",
+        "paris",
+        "shanghai",
+        "hongkong",
+        "singapore",
+        "dubai",
+        "delhi",
+        "nairobi",
+        "saopaulo",
+        "mexicocity",
+        "sydney",
+        "chicago",
+        "cairo",
+        "lagos"
+      ],
+      "rings": 17,
+      "rendering": true,
+      "pixelRatio": 0.8,
+      "frames": 295,
+      "labels": 2,
+      "rotating": true,
+      "view": {
+        "lat": 24,
+        "lng": -38.000140979912544,
+        "altitude": 1.6400000000000001
+      }
+    },
+    "nyc_app": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 420,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 4,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 26.60201837973213,
+        "azimuth": 81.02783104156458,
+        "declination": 0.4092874255950584,
+        "equation": -1.28256734124937
+      }
+    },
+    "clean_shadow_07": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 420,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 5,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 26.60201837973213,
+        "azimuth": 81.02783104156458,
+        "declination": 0.4092874255950584,
+        "equation": -1.28256734124937
+      }
+    },
+    "clean_shadow_08": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 480,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 6,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 37.91731923264287,
+        "azimuth": 90.30753221839916,
+        "declination": 0.40929344345752994,
+        "equation": -1.291700851740721
+      }
+    },
+    "clean_shadow_09": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 540,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 7,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 49.20823807281357,
+        "azimuth": 101.21709444507479,
+        "declination": 0.4092992518638637,
+        "equation": -1.3008345795610519
+      }
+    },
+    "clean_shadow_10": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 600,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 8,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 59.971234490258624,
+        "azimuth": 116.17417445180166,
+        "declination": 0.4093048508123551,
+        "equation": -1.309968498033951
+      }
+    },
+    "clean_shadow_11": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 660,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 9,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 68.935350191196,
+        "azimuth": 140.8730211269521,
+        "declination": 0.40931024030144464,
+        "equation": -1.3191025804811338
+      }
+    },
+    "clean_shadow_12": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 720,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 10,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 72.68851019321198,
+        "azimuth": 182.10900756200795,
+        "declination": 0.40931542032971796,
+        "equation": -1.3282368002224763
+      }
+    },
+    "clean_shadow_13": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 11,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 68.26170534486252,
+        "azimuth": 222.02903629554305,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_shadow_14": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 840,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 12,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 59.03557414701639,
+        "azimuth": 245.4738145915187,
+        "declination": 0.40932515199888575,
+        "equation": -1.3465055448583758
+      }
+    },
+    "clean_shadow_15": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 900,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 13,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 48.19095250355531,
+        "azimuth": 259.8962352653276,
+        "declination": 0.4093297036376778,
+        "equation": -1.355640016384083
+      }
+    },
+    "clean_shadow_16": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 960,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 14,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 36.88244855515299,
+        "azimuth": 270.5859553787915,
+        "declination": 0.40933404581144894,
+        "equation": -1.3647745184663793
+      }
+    },
+    "clean_shadow_17": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 1020,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 15,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 25.581368621624236,
+        "azimuth": 279.7851081031139,
+        "declination": 0.40933817851951115,
+        "equation": -1.3739090244169032
+      }
+    },
+    "clean_shadow_18": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 31,
+      "budget": 11864708,
+      "spent": 11864664,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9419506,
+        "homes": 941.9506,
+        "co2_t": 3767.7900000000004,
+        "payback": 6.770967741935483,
+        "count": 31
+      },
+      "day": 172,
+      "minute": 1080,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 16,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 14.577787563910391,
+        "azimuth": 288.5882342164407,
+        "declination": 0.40934210176132185,
+        "equation": -1.3830435075457919
+      }
+    },
+    "plan_00": {
+      "state": {
+        "ready": true,
+        "mock": false,
+        "city": "nyc",
+        "buildings": 2416,
+        "parts": 2416,
+        "selected": 59,
+        "budget": 17257756,
+        "spent": 17257590,
+        "focused": null,
+        "plan": {
+          "pv_kwh": 13623814,
+          "homes": 1362.3814,
+          "co2_t": 5449.499999999998,
+          "payback": 6.789830508474573,
+          "count": 59
+        },
+        "day": 172,
+        "minute": 720,
+        "playing": false,
+        "render": {
+          "active": true,
+          "deckRunning": false,
+          "draws": 19,
+          "pixelRatio": 1,
+          "software": true
+        },
+        "beat": 3,
+        "story": false,
+        "hasMap": true,
+        "hasOverlay": true,
+        "range": [
+          0,
+          1500
+        ],
+        "totals": {
+          "n_buildings": 2416,
+          "roof_area_m2": 1713527,
+          "usable_area_m2": 684831.6,
+          "pv_kwp": 143814.6,
+          "annual_mwh": 138174.3,
+          "homes_powered": 13817,
+          "co2_t": 55270,
+          "capex_usd": 215721954,
+          "avg_shade_loss": 0.349,
+          "unshaded_mwh": 258459.3
+        },
+        "view": {
+          "center": [
+            -73.984,
+            40.754
+          ],
+          "zoom": 15.013273361821563,
+          "pitch": 55.00000000000001,
+          "bearing": -29.000000000000004
+        },
+        "sun": {
+          "elevation": 72.68851019321198,
+          "azimuth": 182.10900756200795,
+          "declination": 0.40931542032971796,
+          "equation": -1.3282368002224763
+        }
+      },
+      "ui": {
+        "budget-label": "$17.26M",
+        "selected-count": "59 roofs selected",
+        "plan-energy": "13.6",
+        "plan-homes": "1,362",
+        "plan-payback": "6.8 yr"
+      }
+    },
+    "plan_01": {
+      "state": {
+        "ready": true,
+        "mock": false,
+        "city": "nyc",
+        "buildings": 2416,
+        "parts": 2416,
+        "selected": 165,
+        "budget": 34515513,
+        "spent": 34515369,
+        "focused": null,
+        "plan": {
+          "pv_kwh": 26729349,
+          "homes": 2672.9349,
+          "co2_t": 10691.729999999998,
+          "payback": 6.604242424242437,
+          "count": 165
+        },
+        "day": 172,
+        "minute": 720,
+        "playing": false,
+        "render": {
+          "active": true,
+          "deckRunning": false,
+          "draws": 20,
+          "pixelRatio": 1,
+          "software": true
+        },
+        "beat": 3,
+        "story": false,
+        "hasMap": true,
+        "hasOverlay": true,
+        "range": [
+          0,
+          1500
+        ],
+        "totals": {
+          "n_buildings": 2416,
+          "roof_area_m2": 1713527,
+          "usable_area_m2": 684831.6,
+          "pv_kwp": 143814.6,
+          "annual_mwh": 138174.3,
+          "homes_powered": 13817,
+          "co2_t": 55270,
+          "capex_usd": 215721954,
+          "avg_shade_loss": 0.349,
+          "unshaded_mwh": 258459.3
+        },
+        "view": {
+          "center": [
+            -73.984,
+            40.754
+          ],
+          "zoom": 15.013273361821563,
+          "pitch": 55.00000000000001,
+          "bearing": -29.000000000000004
+        },
+        "sun": {
+          "elevation": 72.68851019321198,
+          "azimuth": 182.10900756200795,
+          "declination": 0.40931542032971796,
+          "equation": -1.3282368002224763
+        }
+      },
+      "ui": {
+        "budget-label": "$34.52M",
+        "selected-count": "165 roofs selected",
+        "plan-energy": "26.7",
+        "plan-homes": "2,673",
+        "plan-payback": "6.6 yr"
+      }
+    },
+    "plan_02": {
+      "state": {
+        "ready": true,
+        "mock": false,
+        "city": "nyc",
+        "buildings": 2416,
+        "parts": 2416,
+        "selected": 336,
+        "budget": 69031025,
+        "spent": 69030927,
+        "focused": null,
+        "plan": {
+          "pv_kwh": 51974480,
+          "homes": 5197.448,
+          "co2_t": 20789.730000000003,
+          "payback": 6.738690476190485,
+          "count": 336
+        },
+        "day": 172,
+        "minute": 720,
+        "playing": false,
+        "render": {
+          "active": true,
+          "deckRunning": false,
+          "draws": 21,
+          "pixelRatio": 1,
+          "software": true
+        },
+        "beat": 3,
+        "story": false,
+        "hasMap": true,
+        "hasOverlay": true,
+        "range": [
+          0,
+          1500
+        ],
+        "totals": {
+          "n_buildings": 2416,
+          "roof_area_m2": 1713527,
+          "usable_area_m2": 684831.6,
+          "pv_kwp": 143814.6,
+          "annual_mwh": 138174.3,
+          "homes_powered": 13817,
+          "co2_t": 55270,
+          "capex_usd": 215721954,
+          "avg_shade_loss": 0.349,
+          "unshaded_mwh": 258459.3
+        },
+        "view": {
+          "center": [
+            -73.984,
+            40.754
+          ],
+          "zoom": 15.013273361821563,
+          "pitch": 55.00000000000001,
+          "bearing": -29.000000000000004
+        },
+        "sun": {
+          "elevation": 72.68851019321198,
+          "azimuth": 182.10900756200795,
+          "declination": 0.40931542032971796,
+          "equation": -1.3282368002224763
+        }
+      },
+      "ui": {
+        "budget-label": "$69.03M",
+        "selected-count": "336 roofs selected",
+        "plan-energy": "52.0",
+        "plan-homes": "5,197",
+        "plan-payback": "6.7 yr"
+      }
+    },
+    "plan_03": {
+      "state": {
+        "ready": true,
+        "mock": false,
+        "city": "nyc",
+        "buildings": 2416,
+        "parts": 2416,
+        "selected": 689,
+        "budget": 118647075,
+        "spent": 118647018,
+        "focused": null,
+        "plan": {
+          "pv_kwh": 85077073,
+          "homes": 8507.7073,
+          "co2_t": 34030.770000000004,
+          "payback": 7.158635703918702,
+          "count": 689
+        },
+        "day": 172,
+        "minute": 720,
+        "playing": false,
+        "render": {
+          "active": true,
+          "deckRunning": false,
+          "draws": 22,
+          "pixelRatio": 1,
+          "software": true
+        },
+        "beat": 3,
+        "story": false,
+        "hasMap": true,
+        "hasOverlay": true,
+        "range": [
+          0,
+          1500
+        ],
+        "totals": {
+          "n_buildings": 2416,
+          "roof_area_m2": 1713527,
+          "usable_area_m2": 684831.6,
+          "pv_kwp": 143814.6,
+          "annual_mwh": 138174.3,
+          "homes_powered": 13817,
+          "co2_t": 55270,
+          "capex_usd": 215721954,
+          "avg_shade_loss": 0.349,
+          "unshaded_mwh": 258459.3
+        },
+        "view": {
+          "center": [
+            -73.984,
+            40.754
+          ],
+          "zoom": 15.013273361821563,
+          "pitch": 55.00000000000001,
+          "bearing": -29.000000000000004
+        },
+        "sun": {
+          "elevation": 72.68851019321198,
+          "azimuth": 182.10900756200795,
+          "declination": 0.40931542032971796,
+          "equation": -1.3282368002224763
+        }
+      },
+      "ui": {
+        "budget-label": "$119M",
+        "selected-count": "689 roofs selected",
+        "plan-energy": "85.1",
+        "plan-homes": "8,508",
+        "plan-payback": "7.2 yr"
+      }
+    },
+    "clean_city_nyc": {
+      "ready": true,
+      "mock": false,
+      "city": "nyc",
+      "buildings": 2416,
+      "parts": 2416,
+      "selected": 689,
+      "budget": 118647075,
+      "spent": 118647018,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 85077073,
+        "homes": 8507.7073,
+        "co2_t": 34030.770000000004,
+        "payback": 7.158635703918702,
+        "count": 689
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 25,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 2416,
+        "roof_area_m2": 1713527,
+        "usable_area_m2": 684831.6,
+        "pv_kwp": 143814.6,
+        "annual_mwh": 138174.3,
+        "homes_powered": 13817,
+        "co2_t": 55270,
+        "capex_usd": 215721954,
+        "avg_shade_loss": 0.349,
+        "unshaded_mwh": 258459.3
+      },
+      "view": {
+        "center": [
+          -73.984,
+          40.754
+        ],
+        "zoom": 15.013273361821563,
+        "pitch": 55.00000000000001,
+        "bearing": -29.000000000000004
+      },
+      "sun": {
+        "elevation": 68.26170534486252,
+        "azimuth": 222.02903629554305,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_tokyo": {
+      "ready": true,
+      "mock": false,
+      "city": "tokyo",
+      "buildings": 4801,
+      "parts": 4801,
+      "selected": 164,
+      "budget": 10464647,
+      "spent": 10464552,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 8265161,
+        "homes": 826.5161,
+        "co2_t": 3306.0899999999997,
+        "payback": 6.315853658536567,
+        "count": 164
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 28,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1500
+      ],
+      "totals": {
+        "n_buildings": 4801,
+        "roof_area_m2": 1077760,
+        "usable_area_m2": 604020,
+        "pv_kwp": 126844.2,
+        "annual_mwh": 133445.2,
+        "homes_powered": 13345,
+        "co2_t": 53378,
+        "capex_usd": 190266300,
+        "avg_shade_loss": 0.147,
+        "unshaded_mwh": 161634
+      },
+      "view": {
+        "center": [
+          139.693,
+          35.6905
+        ],
+        "zoom": 15.265786616671717,
+        "pitch": 55.00000000000001,
+        "bearing": -15
+      },
+      "sun": {
+        "elevation": 69.25226572979508,
+        "azimuth": 239.1391925459452,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_barcelona": {
+      "ready": true,
+      "mock": false,
+      "city": "barcelona",
+      "buildings": 3735,
+      "parts": 3735,
+      "selected": 218,
+      "budget": 16460784,
+      "spent": 16460766,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 14336474,
+        "homes": 1433.6474,
+        "co2_t": 5734.6299999999965,
+        "payback": 5.7339449541284635,
+        "count": 218
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 30,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1700
+      ],
+      "totals": {
+        "n_buildings": 3735,
+        "roof_area_m2": 1679497,
+        "usable_area_m2": 950117.4,
+        "pv_kwp": 199524.7,
+        "annual_mwh": 248811.3,
+        "homes_powered": 24881,
+        "co2_t": 99525,
+        "capex_usd": 299286981,
+        "avg_shade_loss": 0.08,
+        "unshaded_mwh": 276801.5
+      },
+      "view": {
+        "center": [
+          2.164,
+          41.3915
+        ],
+        "zoom": 14.940829407101152,
+        "pitch": 55.00000000000001,
+        "bearing": 45
+      },
+      "sun": {
+        "elevation": 71.99567338288057,
+        "azimuth": 185.43775348428733,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_dubai": {
+      "ready": true,
+      "mock": false,
+      "city": "dubai",
+      "buildings": 443,
+      "parts": 443,
+      "selected": 129,
+      "budget": 8530241,
+      "spent": 8529192,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9421987,
+        "homes": 942.1987,
+        "co2_t": 3768.7300000000027,
+        "payback": 4.582170542635659,
+        "count": 129
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 34,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        900,
+        2100
+      ],
+      "totals": {
+        "n_buildings": 443,
+        "roof_area_m2": 871976,
+        "usable_area_m2": 492366,
+        "pv_kwp": 103396.9,
+        "annual_mwh": 157586.3,
+        "homes_powered": 15759,
+        "co2_t": 63035,
+        "capex_usd": 155095290,
+        "avg_shade_loss": 0.119,
+        "unshaded_mwh": 184325.1
+      },
+      "view": {
+        "center": [
+          55.2744,
+          25.1972
+        ],
+        "zoom": 15.234192357800438,
+        "pitch": 55.00000000000001,
+        "bearing": -35
+      },
+      "sun": {
+        "elevation": 80.77828464657827,
+        "azimuth": 261.17489655297527,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_nairobi": {
+      "ready": true,
+      "mock": false,
+      "city": "nairobi",
+      "buildings": 1221,
+      "parts": 1221,
+      "selected": 57,
+      "budget": 6419589,
+      "spent": 6413715,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 7433758,
+        "homes": 743.3758,
+        "co2_t": 2973.5299999999993,
+        "payback": 4.300000000000004,
+        "count": 57
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 37,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        900,
+        2200
+      ],
+      "totals": {
+        "n_buildings": 1221,
+        "roof_area_m2": 621209,
+        "usable_area_m2": 370539,
+        "pv_kwp": 77813.2,
+        "annual_mwh": 130831,
+        "homes_powered": 13083,
+        "co2_t": 52332,
+        "capex_usd": 116719785,
+        "avg_shade_loss": 0.04,
+        "unshaded_mwh": 136742.3
+      },
+      "view": {
+        "center": [
+          36.8172,
+          -1.2864
+        ],
+        "zoom": 15.351660886583918,
+        "pitch": 55.00000000000001,
+        "bearing": -20
+      },
+      "sun": {
+        "elevation": 64.47015142119898,
+        "azimuth": 346.09381453290655,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_saopaulo": {
+      "ready": true,
+      "mock": false,
+      "city": "saopaulo",
+      "buildings": 4827,
+      "parts": 4827,
+      "selected": 157,
+      "budget": 9972101,
+      "spent": 9972018,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 9907918,
+        "homes": 990.7918,
+        "co2_t": 3963.1700000000005,
+        "payback": 5.026114649681529,
+        "count": 157
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 39,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1900
+      ],
+      "totals": {
+        "n_buildings": 4827,
+        "roof_area_m2": 1360401,
+        "usable_area_m2": 575590.2,
+        "pv_kwp": 120873.9,
+        "annual_mwh": 153034.9,
+        "homes_powered": 15303,
+        "co2_t": 61214,
+        "capex_usd": 181310913,
+        "avg_shade_loss": 0.299,
+        "unshaded_mwh": 256347.4
+      },
+      "view": {
+        "center": [
+          -46.6559,
+          -23.5614
+        ],
+        "zoom": 15.235823720788378,
+        "pitch": 55.00000000000001,
+        "bearing": -40
+      },
+      "sun": {
+        "elevation": 41.31805415137531,
+        "azimuth": 344.03957489271147,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_sydney": {
+      "ready": true,
+      "mock": false,
+      "city": "sydney",
+      "buildings": 1256,
+      "parts": 1256,
+      "selected": 76,
+      "budget": 8655543,
+      "spent": 8655444,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 8010618,
+        "homes": 801.0618,
+        "co2_t": 3204.2599999999998,
+        "payback": 5.63552631578947,
+        "count": 76
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 43,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        0,
+        1800
+      ],
+      "totals": {
+        "n_buildings": 1256,
+        "roof_area_m2": 969794,
+        "usable_area_m2": 499598.4,
+        "pv_kwp": 104915.7,
+        "annual_mwh": 124809.1,
+        "homes_powered": 12481,
+        "co2_t": 49924,
+        "capex_usd": 157373496,
+        "avg_shade_loss": 0.216,
+        "unshaded_mwh": 170756.9
+      },
+      "view": {
+        "center": [
+          151.2093,
+          -33.8688
+        ],
+        "zoom": 15.231490928926819,
+        "pitch": 55.00000000000001,
+        "bearing": -20
+      },
+      "sun": {
+        "elevation": 30.722362671594453,
+        "azimuth": 343.0275966077518,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_shanghai": {
+      "ready": true,
+      "mock": false,
+      "city": "shanghai",
+      "buildings": 456,
+      "parts": 456,
+      "selected": 46,
+      "budget": 5415962,
+      "spent": 5411826,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 4501168,
+        "homes": 450.1168,
+        "co2_t": 1800.4200000000005,
+        "payback": 6.002173913043479,
+        "count": 46
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": false,
+        "draws": 46,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        500,
+        1600
+      ],
+      "totals": {
+        "n_buildings": 456,
+        "roof_area_m2": 536413,
+        "usable_area_m2": 312609.6,
+        "pv_kwp": 65648,
+        "annual_mwh": 75265.4,
+        "homes_powered": 7527,
+        "co2_t": 30106,
+        "capex_usd": 98472024,
+        "avg_shade_loss": 0.102,
+        "unshaded_mwh": 84955
+      },
+      "view": {
+        "center": [
+          121.502,
+          31.237
+        ],
+        "zoom": 15.273804930473018,
+        "pitch": 55.00000000000001,
+        "bearing": -20
+      },
+      "sun": {
+        "elevation": 73.69116939648706,
+        "azimuth": 245.45884891970013,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    },
+    "clean_city_london": {
+      "ready": true,
+      "mock": false,
+      "city": "london",
+      "buildings": 1857,
+      "parts": 1857,
+      "selected": 189,
+      "budget": 13789415,
+      "spent": 13789251,
+      "focused": null,
+      "plan": {
+        "pv_kwh": 8836429,
+        "homes": 883.6429,
+        "co2_t": 3534.570000000001,
+        "payback": 7.830687830687804,
+        "count": 189
+      },
+      "day": 172,
+      "minute": 780,
+      "playing": false,
+      "render": {
+        "active": true,
+        "deckRunning": true,
+        "draws": 49,
+        "pixelRatio": 1,
+        "software": true
+      },
+      "beat": 2,
+      "story": false,
+      "hasMap": true,
+      "hasOverlay": true,
+      "range": [
+        100,
+        1300
+      ],
+      "totals": {
+        "n_buildings": 1857,
+        "roof_area_m2": 1418772,
+        "usable_area_m2": 795925.8,
+        "pv_kwp": 167144.4,
+        "annual_mwh": 147751.4,
+        "homes_powered": 14775,
+        "co2_t": 59101,
+        "capex_usd": 250716627,
+        "avg_shade_loss": 0.119,
+        "unshaded_mwh": 172781.4
+      },
+      "view": {
+        "center": [
+          -0.085,
+          51.5145
+        ],
+        "zoom": 14.815479276226535,
+        "pitch": 55.00000000000001,
+        "bearing": -20
+      },
+      "sun": {
+        "elevation": 59.77453279252255,
+        "azimuth": 207.3077523341824,
+        "declination": 0.40932039089590627,
+        "equation": -1.3373711305760834
+      }
+    }
+  },
+  "gs": {
+    "gs_photo_00": {
+      "view": "photo",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328"
+    },
+    "gs_photo_01": {
+      "view": "photo",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328"
+    },
+    "gs_photo_02": {
+      "view": "photo",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328"
+    },
+    "gs_photo_match": {
+      "view": "photo",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328"
+    },
+    "gs_solar_00": {
+      "view": "solar",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "1",
+      "computeMs": "2.50",
+      "uploadMs": "0.50",
+      "colorMs": "3.00",
+      "uploadRevision": "1",
+      "renderedRevision": "1",
+      "displayMs": "30114.00"
+    },
+    "gs_live_07": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "3",
+      "computeMs": "33.70",
+      "uploadMs": "0.30",
+      "colorMs": "34.00",
+      "uploadRevision": "3",
+      "renderedRevision": "3",
+      "displayMs": "15739.70",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "16.24",
+      "openRoof": "83.791886",
+      "shadowFraction": "0.6783235714285715",
+      "energyMax": "162.34000738582677",
+      "day": "0",
+      "hour": "7",
+      "readout": "Sun 16\u00b0 \u00b7 84 W/m\u00b2 on open roofs \u00b7 68% of surfaces in shadow"
+    },
+    "gs_live_10": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "4",
+      "computeMs": "22.80",
+      "uploadMs": "0.70",
+      "colorMs": "23.50",
+      "uploadRevision": "4",
+      "renderedRevision": "4",
+      "displayMs": "15970.10",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "56.59",
+      "openRoof": "479.86619700000006",
+      "shadowFraction": "0.41938214285714287",
+      "energyMax": "524.5842786535434",
+      "day": "0",
+      "hour": "10",
+      "readout": "Sun 57\u00b0 \u00b7 480 W/m\u00b2 on open roofs \u00b7 42% of surfaces in shadow"
+    },
+    "gs_live_13": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "5",
+      "computeMs": "20.40",
+      "uploadMs": "0.30",
+      "colorMs": "20.70",
+      "uploadRevision": "5",
+      "renderedRevision": "5",
+      "displayMs": "15285.90",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "82.01",
+      "openRoof": "675.5715",
+      "shadowFraction": "0.3540057142857143",
+      "energyMax": "680.6483503937009",
+      "day": "0",
+      "hour": "13",
+      "readout": "Sun 82\u00b0 \u00b7 676 W/m\u00b2 on open roofs \u00b7 35% of surfaces in shadow"
+    },
+    "gs_live_16": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "6",
+      "computeMs": "25.90",
+      "uploadMs": "0.30",
+      "colorMs": "26.20",
+      "uploadRevision": "6",
+      "renderedRevision": "6",
+      "displayMs": "13740.60",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "40.94",
+      "openRoof": "461.073253",
+      "shadowFraction": "0.4674457142857143",
+      "energyMax": "568.7021167952755",
+      "day": "0",
+      "hour": "16",
+      "readout": "Sun 41\u00b0 \u00b7 461 W/m\u00b2 on open roofs \u00b7 47% of surfaces in shadow"
+    },
+    "gs_live_18": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "relit",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "7",
+      "computeMs": "19.00",
+      "uploadMs": "0.70",
+      "colorMs": "19.70",
+      "uploadRevision": "7",
+      "renderedRevision": "7",
+      "displayMs": "14038.60",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "14.29",
+      "openRoof": "163.199928",
+      "shadowFraction": "0.6986585714285715",
+      "energyMax": "323.14415640944884",
+      "day": "0",
+      "hour": "18",
+      "readout": "Sun 14\u00b0 \u00b7 163 W/m\u00b2 on open roofs \u00b7 70% of surfaces in shadow"
+    },
+    "gs_energy_13": {
+      "view": "live",
+      "state": "ready",
+      "rendering": "energy",
+      "livePending": "false",
+      "pixelRatio": "1",
+      "cameraElevation": "38.378397905334914",
+      "colorBackend": "compact-r32ui",
+      "colorBytes": "5603328",
+      "colorRevision": "9",
+      "computeMs": "0.40",
+      "uploadMs": "0.40",
+      "colorMs": "0.80",
+      "uploadRevision": "9",
+      "renderedRevision": "9",
+      "displayMs": "30230.10",
+      "relightDecodeMs": "16.30",
+      "sunElevation": "82.01",
+      "openRoof": "675.5715",
+      "shadowFraction": "0.3540057142857143",
+      "energyMax": "680.6483503937009",
+      "day": "0",
+      "hour": "13",
+      "readout": "Sun 82\u00b0 \u00b7 676 W/m\u00b2 on open roofs \u00b7 35% of surfaces in shadow"
+    }
+  }
+}
