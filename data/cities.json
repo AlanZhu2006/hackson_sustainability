@@ -40,6 +40,11 @@
   "country": "Singapore"
  },
  {
+  "id": "dubai",
+  "name": "Dubai \u00b7 Downtown",
+  "country": "UAE"
+ },
+ {
   "id": "delhi",
   "name": "Delhi \u00b7 Connaught Place",
   "country": "India"

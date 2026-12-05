@@ -96,7 +96,7 @@
   "lon": 55.27,
   "ghi_kwh_m2": 2094,
   "pv_kwh_kwp": 1877,
-  "twin": null
+  "twin": "dubai"
  },
  {
   "name": "Dakar",

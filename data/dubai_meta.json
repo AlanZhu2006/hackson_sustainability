@@ -1,0 +1,85 @@
+{
+ "id": "dubai",
+ "name": "Dubai \u00b7 Downtown",
+ "country": "UAE",
+ "center": [
+  55.2744,
+  25.1972
+ ],
+ "zoom": 15.3,
+ "pitch": 55,
+ "bearing": -35,
+ "bbox": [
+  55.265961404591465,
+  25.189510475845847,
+  55.282838595408535,
+  25.20488952415415
+ ],
+ "lat": 25.1972,
+ "lon": 55.2744,
+ "tz_offset_h": 4,
+ "totals": {
+  "n_buildings": 443,
+  "roof_area_m2": 871976.0,
+  "usable_area_m2": 492366.0,
+  "pv_kwp": 103396.9,
+  "annual_mwh": 157586.3,
+  "capex_usd": 155095290.0,
+  "unshaded_mwh": 184325.1,
+  "homes_powered": 15759,
+  "co2_t": 63035,
+  "avg_shade_loss": 0.119,
+  "naive_overestimate": 1.17
+ },
+ "monthly_mwh": [
+  9442.9,
+  9414.2,
+  13411.3,
+  15632.7,
+  17390.6,
+  16348.8,
+  15665.5,
+  15129.4,
+  13963.1,
+  12464.5,
+  10280.6,
+  8442.8
+ ],
+ "ghi_kwh_m2_year": 2094.3,
+ "unshaded_kwh_m2_year": 2097.1,
+ "irr_png": "dubai_irr.png",
+ "irr_bounds": [
+  55.265961404591465,
+  25.189510475845847,
+  55.282838595408535,
+  25.20488952415415
+ ],
+ "assumptions": {
+  "panel_eff": 0.21,
+  "usable_frac": 0.6,
+  "perf_ratio": 0.8,
+  "capex_per_kwp": 1500,
+  "elec_price": 0.2,
+  "grid_co2_kg_kwh": 0.4,
+  "home_kwh": 10000,
+  "min_rel_yield": 0.55
+ },
+ "engine": {
+  "res_m": 1.0,
+  "n_azimuth": 96,
+  "n_ray_steps": 143,
+  "max_ray_m": 600,
+  "roof_pixels": 910326,
+  "ray_samples": 72621120000,
+  "hours": 8760,
+  "runtime_s": 3.5,
+  "device": "cuda",
+  "weather": "Open-Meteo ERA5 archive 2025 hourly",
+  "buildings": "OpenStreetMap"
+ },
+ "splat_bin": "dubai_splats.bin",
+ "splat_count": 700000,
+ "splat_format": "int16x4-v2",
+ "splat_scale": 0.1,
+ "splat_res_m": 1.0
+}
